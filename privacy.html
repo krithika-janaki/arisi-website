@@ -1,65 +1,67 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Privacy Policy · Arisi</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#212124;color:#f9f4e5;font-family:'Inter','Segoe UI',Arial,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.6}
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box}
+body{margin:0;background:#212124;color:#f9f4e5;font-family:'Inter','Segoe UI',Arial,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:#f9f4e5}a:hover{color:#00be5a}
 a:focus-visible{outline:2px solid #0ca5ba;outline-offset:2px}
-header{position:sticky;top:0;background:rgba(33,33,36,.92);backdrop-filter:blur(8px);border-bottom:1px solid #36363a}
-nav{max-width:1200px;margin:0 auto;padding:14px clamp(20px,5vw,48px);display:flex;align-items:center;justify-content:space-between;gap:16px}
-.logo{font-weight:800;font-size:24px;letter-spacing:-.02em;text-decoration:none;min-height:44px;display:flex;align-items:center}
-.cta{font-size:14px;font-weight:600;text-decoration:none;background:#00be5a;color:#212124;padding:12px 18px;border-radius:.75rem}
-.cta:hover{color:#212124;background:#00d465}
-main{max-width:760px;margin:0 auto;padding:clamp(48px,8vw,96px) clamp(20px,5vw,48px)}
-h1{font-size:clamp(36px,6vw,56px);line-height:1.05;font-weight:800;letter-spacing:-.03em;margin:0 0 12px}
-.updated{color:#a8a294;font-size:14px;margin:0 0 40px}
-h2{font-size:20px;font-weight:700;margin:40px 0 8px;color:#f9f4e5}
-p,li{color:#d0c9ba;font-size:16px}
-ul{padding-left:22px}
-.card{background:#2d2d30;border:1px solid #3f3f42;border-radius:1.35rem;padding:24px;margin:24px 0}
-.card h2{margin-top:0}
+header{position:sticky;top:0;z-index:10;background:rgba(33,33,36,0.92);backdrop-filter:blur(8px);border-bottom:1px solid #36363a}
+header nav{max-width:1200px;margin:0 auto;padding:14px clamp(20px,5vw,48px);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.home{display:flex;align-items:center;text-decoration:none;min-height:44px}
+.home img{height:36px;width:auto;display:block}
+.cta{font-size:14px;font-weight:600;text-decoration:none;background:#00be5a;color:#212124;padding:12px 18px;border-radius:0.75rem;min-height:44px;display:inline-flex;align-items:center}
+.cta:hover{color:#212124}
+main{max-width:880px;margin:0 auto;padding:clamp(64px,9vw,120px) clamp(20px,5vw,48px);display:flex;flex-direction:column;gap:28px}
+h1{margin:0;font-size:clamp(34px,4.5vw,56px);line-height:1.05;font-weight:800;letter-spacing:-0.03em}
+.updated{margin:0;font-size:13px;color:#a8a295}
+section{border-top:1px solid #3f3f42;padding:18px 0 4px}
+h2{margin:0 0 8px;font-size:18px;font-weight:600;color:#f9f4e5}
+p,li{font-size:16px;line-height:1.6;color:#d0c9ba}
+section p{margin:0 0 12px}
+ul{margin:0 0 12px;padding-left:22px}
 footer{border-top:1px solid #36363a}
-footer div{max-width:1200px;margin:0 auto;padding:28px clamp(20px,5vw,48px);display:flex;flex-wrap:wrap;gap:12px 24px;font-size:14px;color:#a8a294}
-footer a{color:#d0c9ba;text-decoration:none}
-footer .co{margin-right:auto}
+footer .bar{max-width:1200px;margin:0 auto;padding:32px clamp(20px,5vw,48px);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;font-size:13px;color:#a8a295}
+footer .brand{display:flex;align-items:center;gap:12px}
+footer .brand img{height:24px;width:auto;display:block}
+footer .links{display:flex;gap:24px;flex-wrap:wrap}
+footer .links a{color:#d0c9ba}
 </style></head><body>
-<header><nav aria-label="Main"><a class="logo" href="/">Arisi</a><a class="cta" href="/#join">Join early access</a></nav></header>
+<header><nav aria-label="Main"><a class="home" href="/" aria-label="Arisi home"><img src="/logo.svg" alt="Arisi"></a><a class="cta" href="/#join">Join early access</a></nav></header>
 <main><h1>Privacy Policy</h1><p class="updated">Last updated 21 December 2026</p>
-
 <p>This policy explains what personal data ArisiFlow Private Limited (“Arisi”, “we”) collects when you use Arisi, why, and what you can do about it. We follow India's Digital Personal Data Protection Act, 2023.</p>
-<h2>What we collect</h2>
+<section><h2>What we collect</h2>
 <ul>
 <li><strong>Account details:</strong> your name, email address and, if you sign in with Google, your Google profile name and picture.</li>
 <li><strong>Your work in Arisi:</strong> projects, shots, pages, statuses, review notes, voice notes and the files you upload. Uploads are reduced to at most 1080p before we store them; we never keep your original full-size files.</li>
 <li><strong>Payment details:</strong> handled by Razorpay. We receive the payment status and amount, never your full card or bank details.</li>
 <li><strong>Technical data:</strong> basic logs (time, IP address, browser) needed to keep Arisi secure and working.</li>
-</ul>
-<h2>Why we use it</h2>
+</ul></section>
+<section><h2>Why we use it</h2>
 <ul>
 <li>To run your account and your projects, and show your team the work you share with them.</li>
 <li>To send emails you can control in your settings: welcome, task and review updates.</li>
 <li>To take payments and keep tax records.</li>
 <li>To keep Arisi secure and fix problems.</li>
 </ul>
-<p>We do not sell your data.</p>
-<h2>Who we share it with</h2>
+<p>We do not sell your data.</p></section>
+<section><h2>Who we share it with</h2>
 <ul>
 <li>Your project team, as you set it up.</li>
 <li>Service providers that run Arisi for us: Amazon Web Services (hosting, storage and email), Google (sign-in, if you choose it), Razorpay (payments), and Slack or Discord if your team connects them.</li>
 <li>Authorities, only where the law requires it.</li>
-</ul>
-<h2>Where it is stored and how it is protected</h2>
-<p>Your data is stored on Amazon Web Services in India, encrypted at rest and in transit. Only people on a project's team can open that project.</p>
-<h2>How long we keep it</h2>
-<p>We keep your data while your account is open. When you delete a project or your account, we delete its data, and backups age out within 35 days. We keep payment records as long as tax law requires.</p>
-<h2>Your rights</h2>
-<p>You can ask to see, correct or delete your personal data, or withdraw consent, by writing to <a href="mailto:support@getarisi.com">support@getarisi.com</a>. You can also raise a complaint with our Grievance Officer (see <a href="/contact.html">Contact</a>) and, under Indian law, with the Data Protection Board of India.</p>
-<h2>Changes</h2>
-<p>If we change this policy in a way that matters, we will tell you by email or in the app before the change takes effect.</p>
-
+</ul></section>
+<section><h2>Where it is stored and how it is protected</h2>
+<p>Your data is stored on Amazon Web Services in India, encrypted at rest and in transit. Only people on a project's team can open that project.</p></section>
+<section><h2>How long we keep it</h2>
+<p>We keep your data while your account is open. To have a project or your account and its data deleted, write to <a href="mailto:support@getarisi.com">support@getarisi.com</a>; backups age out within 35 days after deletion. We keep payment records as long as tax law requires.</p></section>
+<section><h2>Your rights</h2>
+<p>You can ask to see, correct or delete your personal data, or withdraw consent, by writing to <a href="mailto:support@getarisi.com">support@getarisi.com</a>. You can also raise a complaint with our Grievance Officer (see <a href="/contact.html">Contact</a>) and, under Indian law, with the Data Protection Board of India.</p></section>
+<section><h2>Changes</h2>
+<p>If we change this policy in a way that matters, we will tell you by email or in the app before the change takes effect.</p></section>
 </main>
-<footer><div><span class="co">© 2026 ArisiFlow Private Limited</span>
-<a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a><a href="/refund.html">Refunds &amp; cancellation</a><a href="/contact.html">Contact</a></div></footer>
+<footer><div class="bar">
+<span class="brand"><img src="/logo.svg" alt="Arisi"><span>Leave the boring to us.</span></span>
+<div class="links"><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a><a href="/refund.html">Refunds &amp; cancellation</a><a href="/contact.html">Contact</a><a href="mailto:hello@getarisi.com">hello@getarisi.com</a></div>
+</div></footer>
 </body></html>
