@@ -1,0 +1,24 @@
+/* Features, Case studies, Pricing and Changelog: the coming-soon pages. Tokens and header match index.html. */
+@font-face{font-family:Inter;src:url(inter.woff2) format('woff2');font-weight:100 900;font-display:swap}
+:root{color-scheme:dark;--background:#212124;--foreground:#f9f4e5;--muted:#373738;--muted-foreground:#d0c9ba;--border:#50504d;--primary:#00be5a;--primary-foreground:#212124;--radius-lg:.75rem;--radius-xl:1.05rem}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100svh;display:flex;flex-direction:column;overflow-x:clip;background:var(--background);color:var(--foreground);font:18px/1.5 Inter,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,p,ul{margin:0;padding:0}ul{list-style:none}
+:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(0,190,90,.5)}
+header{position:sticky;top:0;z-index:9;background:var(--background);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:8px 20px;padding:10px clamp(16px,3vw,44px)}
+.logo{height:32px;width:auto;display:block}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 24px;border-radius:var(--radius-lg);background:var(--primary);color:var(--primary-foreground);font-weight:500;font-size:16px;line-height:1;text-decoration:none;white-space:nowrap;transition:background-color .15s cubic-bezier(.4,0,.2,1)}
+.btn:hover{background:color-mix(in srgb,var(--primary) 90%,transparent)}
+.tabs{display:flex;gap:4px;margin-left:auto}
+.tabs a{display:inline-flex;align-items:center;height:36px;padding:0 12px;border-radius:.55rem;color:var(--muted-foreground);font-size:15px;font-weight:500;text-decoration:none;white-space:nowrap;transition:background-color .15s}
+.tabs a:hover{background:var(--muted);color:var(--foreground)}.tabs a[aria-current]{background:var(--muted);color:var(--foreground)}
+main{flex:1 0 auto;width:100%;max-width:1420px;margin:0 auto;padding:clamp(28px,5vh,60px) clamp(18px,3.5vw,52px) clamp(44px,7vh,80px);display:flex;flex-direction:column;align-items:center;text-align:center}
+h1{font-size:clamp(38px,min(5.6vw,8.8vh),92px);font-weight:700;letter-spacing:-.035em;line-height:1.04}
+.badge{margin:clamp(12px,2vh,20px) 0 clamp(22px,4vh,40px);padding:4px 14px;border-radius:99px;background:color-mix(in srgb,var(--primary) 15%,transparent);color:var(--primary);font-size:16px;font-weight:500}
+.art{display:block;width:min(100%,calc((100svh - 330px)*16/9));min-width:min(100%,560px);aspect-ratio:16/9;border:1px solid var(--border);border-radius:var(--radius-xl)}
+footer{border-top:1px solid var(--border);font-size:15px}
+.foot{max-width:1420px;margin:0 auto;padding:40px clamp(20px,3.5vw,52px);display:flex;justify-content:space-between;gap:32px 40px;flex-wrap:wrap}.co{color:var(--muted-foreground)}
+.foot nav{display:flex;gap:28px clamp(28px,4vw,64px);flex-wrap:wrap}.foot li+li{margin-top:9px}.foot a{color:inherit;text-decoration:none}.foot a:hover{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:800px){header{flex-wrap:wrap}.tabs{order:3;width:100%;justify-content:space-between;gap:0;margin:0 -8px;width:calc(100% + 16px)}.tabs a{padding:0 8px}}
+@media(max-width:350px){.tabs a{padding:0 5px;font-size:14px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
