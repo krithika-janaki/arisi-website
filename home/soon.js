@@ -1,7 +1,7 @@
 /* Coming-soon illustrations: each scene is drawn plain on a small canvas, then printed as halftone dots,
    the same way the homepage footer prints the running horse. 12 drawings a second. */
 {
-const W = 640, H = 360, GREEN = '#00be5a', CREAM = '#f9f4e5', INK = '#212124', FAINT = '#3a3a3c';
+const W = 640, H = 360, GREEN = '#00be5a', CREAM = '#f9f4e5', INK = '#0b0b0b', FAINT = '#3a3a3c';
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const out = document.querySelector('.art'), g = out.getContext('2d');
 const plain = document.createElement('canvas'); plain.width = W; plain.height = H;

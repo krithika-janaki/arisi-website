@@ -1,115 +1,115 @@
-/* Shared by both versions: video cards, waitlist form, falling sticky notes, Muybridge horse */
+/* Homepage: looping videos, falling sticky notes, the heap, the footer halftones */
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const seen = (el, cb) => new IntersectionObserver(es => cb(es[es.length - 1].isIntersecting), { rootMargin: '80px' }).observe(el);
+const COLORS = ['#f0d795', '#f2afc8', '#a3dfbd', '#9fd8e2']; // cream, pink, green, blue
+const INK = { '#f0d795': '#6b4a0a', '#f2afc8': '#7a1f45', '#a3dfbd': '#12553a', '#9fd8e2': '#0f4f5e' }; // the words: a darker shade of each note
 
-// Play buttons
+// Videos play by themselves while on screen. One small button pauses each picture.
+const ICON = { pause: 'M7 5h4v14H7zM13 5h4v14h-4z', play: 'M8 5.2v13.6L19 12z' };
 for (const box of document.querySelectorAll('.vid')) {
-  const v = box.querySelector('video'), b = box.querySelector('button');
-  b.addEventListener('click', () => {
-    document.querySelectorAll('video').forEach(o => o !== v && o.pause());
-    v.controls = true; b.hidden = true; v.play().catch(() => { b.hidden = false; });
-  });
-  v.addEventListener('ended', () => { v.controls = false; b.hidden = false; v.load(); });
+  const v = box.querySelector('video'), b = document.createElement('button'); let held = calm, on = false;
+  b.type = 'button'; b.className = 'pp'; box.append(b);
+  const draw = () => { b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${held ? ICON.play : ICON.pause}"/></svg>`; b.setAttribute('aria-pressed', held); b.setAttribute('aria-label', held ? 'Play' : 'Pause'); };
+  const sync = () => { box.paused = held; if (v) on && !held ? v.play().catch(() => {}) : v.pause(); };
+  b.addEventListener('click', () => { held = !held; draw(); sync(); }); draw(); sync();
+  if (!v) continue;
+  seen(box, x => { on = x; sync(); });
+  if (v.dataset.from) { const a = +v.dataset.from, z = +v.dataset.to, back = () => { v.currentTime = a; }; v.addEventListener('loadedmetadata', back, { once: true }); if (v.readyState > 0) back(); v.addEventListener('timeupdate', () => { if (v.currentTime > z) back(); }); v.addEventListener('ended', () => { back(); sync(); }); }
 }
 
-// Waitlist: the same sheet the current homepage writes to. Only sends from the live site.
-const WAITLIST = 'https://script.google.com/macros/s/AKfycbyed4uwgDV2vz9HGeaAOgQsp095vDoSzHNFk7eZGbmO9aSW1MGyqagiFe5c2p2hNm4cDg/exec?email=';
-document.querySelector('form').addEventListener('submit', e => {
-  e.preventDefault();
-  const f = e.currentTarget, email = f.querySelector('input').value.trim();
-  if (!email) return;
-  if (/(^|\.)getarisi\.com$/.test(location.hostname)) fetch(WAITLIST + encodeURIComponent(email), { mode: 'no-cors' });
-  f.hidden = true; document.querySelector('.joined').hidden = false;
-});
-
-// What the notes say. Each one is used once; a note swept off the page gives its words back.
 const NOTES = `Blink holds 2 frames too long, SH_012|Arjun: SH_020 is v3, not v4|Rain layer missing in SC_04|Who has the SC_02 layout?|Kabir wants the boat bigger|Send Leela the new boards|SH_031 cut. Tell Divya|Lamp should flicker, SH_007|Drive link expired again|Retake: hand pops, SH_018|Farhan out till Monday|BG for SC_05 is in Downloads|Two files called final_v2|Ask Nikhil about grain|SH_044 is 96 frames, not 72|Boots are red, not brown|Client call, 4 pm|Rename SC_03 files|Which tab is the real one?|Puddle reflection, SH_009|SH_015 waiting on layout|Don't use the old palette|Invoice for November|Eyeline is off, SH_026|SC_06 moved to Seq 02|Animatic v5 is out|Meera has the hard drive|SH_002 approved on WhatsApp|Approved by whom?|Hood shape changed, SH_011|Add 8 frames to SH_033|Dropdown is broken again|Clean Up starts Thursday|Scratch audio, SC_01|SH_027 has no owner|Paper boat has 3 folds|Export at 24, not 25 fps|Divya: tree is too green|Row 48 got deleted|Smear on 2s, SH_019|SC_04 boards re-uploaded|Storage is 98% full|SH_038 is blocked|Shadow side is wrong, SH_005|Festival deadline, 26 Feb|Send MP4, not MOV|Check SH_022 against SH_023|Leela on SC_07 next|Window light, SH_014|Teaser needs 6 shots|Someone sorted column C|SH_036: lose the umbrella|Kabir's notes, voice msg 3|New hire needs access|Line weight, SH_029|Is SH_010 a retake or new?|Backup before Friday|SC_02 is one shot short|Colour key for night|Frame 34 has a gap|SH_041 feels slow|Reply to Arjun!|Overlap on the plaits, SH_016|BG_12 is the wrong size|Merge the two trackers|Nikhil has v6, sheet says v4|Lip sync, SH_028|Water loop, 12 drawings|SH_006 done? Really done?|Pay the sound studio|Ref photos, monsoon lane|SC_08 has no BG list|Weekly review, 11 am|Camera shake, 4 frames|Fix the fps column|SH_035 starts too early|Titles need a font licence|Shot list v9 is live|Not that v9|Ink bleeds on SH_021|Farhan needs SH_013 by noon|Tail end of SC_05|Leela: field guide is off|Ask for one more week|Scan pages 14 to 20|SH_030 to Kabir tonight|Formula says #REF!|Boat drifts left, SH_024|Steps are 4, not 5|Snack run|SC_01 locked. Don't touch|Someone touched SC_01|Hold the last pose, SH_040|Chat export for notes|SH_037: door opens inward|Divya asked twice|Raincoat highlight, SH_008|Sunday render, who's in?|Update 11 status cells|SH_017 looks great, ship it|Add SH_021a and SH_021b|Layout pass 2, SC_06|File is view only|Request access, again|SH_042 swap with SH_043|Tara's face, use sheet 3|Exposure sheet, page 2|Kabir on a flight till 6|SH_025 needs in-betweens|Which Drive folder?|Night BG for SC_03|SH_032 has two artists|Nobody has SH_034|Ripples on 3s, SH_039|Call the printer|Poster needs layers|Smile is too wide, SH_004|Copy tab for Scene 09|Dates are in US format|SH_001 opens on black|Missing: 3 PSDs|Old link in pinned msg|Tell Farhan it moved|Sound says 1:58, we say 2:04|SH_045 is new since lunch|Ask Meera, she'll know|Count the shots again|SC_07 boards by Tuesday|Wrong boat in SH_023|Comp notes in the email|Which email?|SH_003 needs a cleaner arc|Print the schedule|Schedule changed|Tablet pen is missing|SH_046: cut on the splash|Render died at 71%|Kabir likes take 2|Take 2 of what?|End credits spelling|Move review to Friday`.split('|');
-
-// Post-its: fall slowly, pile up and stay. The pointer sweeps them; only ones pushed off the sides leave.
-function stickyNotes(section, canvas, colors) {
-  const { Engine, Bodies, Body, Composite } = Matter, g = canvas.getContext('2d'), ink = '#212124';
-  const engine = Engine.create({ gravity: { y: .42 }, positionIterations: 8 });
-  const pool = NOTES.map((t, i) => [Math.sin(i * 91.7) * 1e4 % 1, t]).sort((a, b) => a[0] - b[0]).map(a => a[1]);
-  let W, H, D, floor, notes = [], on = false, last = 0, due = 0, acc = 0, n = 0;
-  const broom = Bodies.circle(-900, -900, 50, { isStatic: true, friction: .1 });
-  const ptr = { tx: 0, ty: 0, live: false };
-  Composite.add(engine.world, broom);
-  const size = () => Math.max(50, Math.min(64, W * .044));
-  function fit() {
-    const r = section.getBoundingClientRect(); D = Math.min(2, devicePixelRatio || 1);
-    W = r.width; H = r.height; canvas.width = W * D; canvas.height = H * D; g.setTransform(D, 0, 0, D, 0, 0);
-    if (floor) Composite.remove(engine.world, floor);
-    floor = Bodies.rectangle(W / 2, H + 58, W * 4, 120, { isStatic: true, friction: 1 });
-    Composite.add(engine.world, floor);
-  }
-  // Room under the words: once the pile reaches it, no more fall until some are swept away
-  const room = () => { const s = size(), t = section.querySelector('.txt').getBoundingClientRect().bottom - section.getBoundingClientRect().top; const stacked = W < 800 ? H - (section.querySelector('.vid').getBoundingClientRect().bottom - section.getBoundingClientRect().top) : H - t; return Math.min(NOTES.length, Math.round(W * (stacked - 30) / (s * s * 1.5))); };
-
-  // One post-it: sticky edge flat at the top, bottom curling up off the page
+const pool = NOTES.map((t, i) => [Math.sin(i * 91.7) * 1e4 % 1, i]).sort((a, b) => a[0] - b[0]).map(a => a[1]);
+const D = Math.min(2, devicePixelRatio || 1);
+// One post-it: sticky edge flat at the top, bottom curling up off the page
   function paint(s, bg, text) {
     const c = document.createElement('canvas'), P = 14, S = s + P * 2, k = Math.max(2, D); c.width = c.height = S * k;
     const x = c.getContext('2d'); x.scale(k, k); x.translate(P, P);
     const shape = (lift = 0) => { x.beginPath(); x.moveTo(0, 0); x.lineTo(s, 0); x.quadraticCurveTo(s * 1.005, s * .55, s * .965, s * .9 + lift); x.quadraticCurveTo(s * .5, s * 1.045 + lift, s * .012, s * .985 + lift); x.quadraticCurveTo(-s * .008, s * .5, 0, 0); x.closePath(); };
     x.save(); x.filter = `blur(${s * .045}px)`; x.fillStyle = 'rgba(20,18,14,.34)'; x.beginPath(); x.moveTo(s * .04, s * .5); x.lineTo(s * .97, s * .5); x.lineTo(s * 1.0, s * 1.0); x.quadraticCurveTo(s * .5, s * 1.02, s * .02, s * 1.045); x.closePath(); x.fill(); x.restore();
     shape(); x.fillStyle = bg; x.fill(); x.save(); x.clip();
-    const l = x.createLinearGradient(0, 0, s * .12, s); l.addColorStop(0, 'rgba(33,33,36,.07)'); l.addColorStop(.17, 'rgba(33,33,36,.015)'); l.addColorStop(.62, 'rgba(255,255,255,0)'); l.addColorStop(.86, 'rgba(255,255,255,.5)'); l.addColorStop(1, 'rgba(33,33,36,.1)');
+    const l = x.createLinearGradient(0, 0, s * .12, s); l.addColorStop(0, 'rgba(33,33,36,.07)'); l.addColorStop(.17, 'rgba(33,33,36,.015)'); l.addColorStop(.62, 'rgba(255,255,255,0)'); l.addColorStop(.86, 'rgba(255,255,255,.28)'); l.addColorStop(1, 'rgba(33,33,36,.1)');
     x.fillStyle = l; x.fillRect(-2, -2, s + 4, s * 1.1); x.restore();
-    x.fillStyle = ink; x.textBaseline = 'middle'; x.textAlign = 'left';
-    let f = s * .152, lines;
+    x.fillStyle = INK[bg]; x.textBaseline = 'middle'; x.textAlign = 'left';
+    let f = s * .185, lines;
     for (; ; f *= .95) { x.font = `500 ${f}px Inter, "Segoe UI", Arial, sans-serif`; lines = []; let cur = ''; for (const w of text.split(' ')) { const t = cur ? cur + ' ' + w : w; if (x.measureText(t).width > s * .84 && cur) { lines.push(cur); cur = w; } else cur = t; } lines.push(cur); if (lines.length * f * 1.2 <= s * .74 && lines.every(q => x.measureText(q).width <= s * .86)) break; }
     lines.forEach((q, i) => x.fillText(q, s * .08, s * .16 + i * f * 1.2));
     return { c, S };
   }
-  function drop(y = -50) {
-    const text = pool.shift(); if (!text) return;
-    const s = size() * (.94 + Math.random() * .12);
-    const b = Bodies.rectangle(s + Math.random() * (W - 2 * s), y, s * .98, s * .98, { angle: Math.random() * 1.1 - .55, friction: .6, frictionStatic: .8, frictionAir: .03 + Math.random() * .02, restitution: 0, density: .0008, chamfer: { radius: 2 } });
-    Body.setAngularVelocity(b, Math.random() * .05 - .025);
-    b.note = { text, img: paint(s, colors[n++ % colors.length], text), f: 1 };
-    notes.push(b); Composite.add(engine.world, b);
+
+
+// Post-its fall from the top of the page, behind the words and pictures, and collect above the footer. The pointer sweeps them.
+function rain() {
+  const { Engine, Bodies, Body, Composite, Sleeping } = Matter, main = document.querySelector('main'), pile = document.querySelector('.pile');
+  const sky = document.createElement('canvas'); sky.className = 'sky'; sky.setAttribute('aria-hidden', 'true'); main.prepend(sky);
+  const heap = pile.querySelector('canvas'), gs = sky.getContext('2d'), gh = heap.getContext('2d');
+  const engine = Engine.create({ gravity: { y: .45 }, positionIterations: 8, enableSleeping: true });
+  let W = 0, H = 0, top = 0, vw = 0, vh = 0, walls = [], notes = [], words = [], n = 0, last = 0, due = 0, acc = 0, time = 0;
+  const broom = Bodies.circle(-900, -900, 40, { isStatic: true, friction: .1 }), ptr = { x: 0, y: 0, live: false }; Composite.add(engine.world, broom);
+  const size = () => Math.max(28, Math.min(45, W * .03));                             // 60% of the first version
+  const most = () => Math.min(140, Math.round(W * Math.min(170, (H - top) * .26) / size() ** 2));
+  const every = () => Math.max(1000, 1500000 / W);                                     // a new note at the top, in ms
+  const landed = b => b.position.y > H - 260 && (b.isSleeping || b.speed < .6);
+
+  function fit() {
+    const h = H, r = main.getBoundingClientRect(), p = pile.getBoundingClientRect(); W = r.width; H = r.height; top = p.top - r.top; vw = document.documentElement.clientWidth; vh = innerHeight;
+    sky.width = vw * D; sky.height = vh * D; heap.width = W * D; heap.height = (H - top) * D;
+    Composite.remove(engine.world, walls);
+    walls = [Bodies.rectangle(W / 2, H + 60, W * 3, 120, { isStatic: true, friction: 1 }), Bodies.rectangle(-60, H / 2, 120, H * 2, { isStatic: true }), Bodies.rectangle(W + 60, H / 2, 120, H * 2, { isStatic: true })]; Composite.add(engine.world, walls);
+    words = [...main.querySelectorAll('.txt')].map(t => { const g = document.createRange(); g.selectNodeContents(t); const q = g.getBoundingClientRect(); return [q.left - r.left - 26, q.right - r.left + 26, q.top - r.top - 24, q.bottom - r.top + 24]; });
+    if (h) for (const b of notes) { Sleeping.set(b, false); if (b.position.y > h - 300) Body.translate(b, { x: 0, y: H - h }); if (b.position.x > W - 20) Body.setPosition(b, { x: Math.random() * (W - 60) + 30, y: b.position.y - 60 }); }
   }
-  function step(ms) {
+  function drop(y = -50) {
+    const s = size() * (.93 + Math.random() * .14), t = NOTES[pool[n % pool.length]], c = COLORS[n++ % 4];
+    const b = Bodies.rectangle(s + Math.random() * (W - 2 * s), y, s * .98, s * .98, { angle: Math.random() * 1.4 - .7, friction: .6, frictionStatic: .8, frictionAir: .034 + Math.random() * .016, restitution: 0, density: .0008, chamfer: { radius: 1.5 }, sleepThreshold: 45 });
+    b.note = { img: paint(s, c, t), f: 1, p: Math.random() * 6.3 }; notes.push(b); Composite.add(engine.world, b);
+  }
+  function step() {
+    time += 16.6;
     if (ptr.live) {
-      const lim = v => Math.max(-26, Math.min(26, v)), vx = lim((ptr.tx - broom.position.x) * .5), vy = lim((ptr.ty - broom.position.y) * .5);
-      Body.setVelocity(broom, { x: vx, y: vy }); Body.setPosition(broom, { x: broom.position.x + vx, y: broom.position.y + vy });
+      const lim = v => Math.max(-22, Math.min(22, v)), px = ptr.x, py = ptr.y - main.getBoundingClientRect().top;
+      if (Math.abs(py - broom.position.y) > 300) Body.setPosition(broom, { x: px, y: py });
+      const vx = lim((px - broom.position.x) * .5), vy = lim((py - broom.position.y) * .5); Body.setVelocity(broom, { x: vx, y: vy }); Body.setPosition(broom, { x: broom.position.x + vx, y: broom.position.y + vy });
+      if (Math.abs(vx) + Math.abs(vy) > .3) for (const b of notes) if (b.isSleeping && Math.hypot(b.position.x - broom.position.x, b.position.y - broom.position.y) < 130) Sleeping.set(b, false);
     }
-    Engine.update(engine, ms);
-    notes = notes.filter(b => {
-      const { x, y } = b.position, gone = x < -70 || x > W + 70 || y > H + 200;
-      if (gone) { Composite.remove(engine.world, b); pool.push(b.note.text); }
-      return !gone;
-    });
+    for (const b of notes) if (!b.isSleeping && b.position.y < H - 260) { b.force.x += Math.sin(time / 900 + b.note.p) * b.mass * .00007; b.torque += Math.sin(time / 700 + b.note.p * 2) * b.inertia * .0000022; } // drift like paper
+    Engine.update(engine, 16.6);
+  }
+  // Out of sight, the oldest notes make room, so the fall never has to stop
+  function trim() {
+    const down = notes.filter(landed); if (down.length <= most()) return true;
+    if (main.getBoundingClientRect().top + top < vh) return false;
+    for (const b of down.slice(0, down.length - most() + 1)) { Composite.remove(engine.world, b); notes.splice(notes.indexOf(b), 1); for (const o of notes) if (o.isSleeping && Math.abs(o.position.x - b.position.x) < 120) Sleeping.set(o, false); }
+    return true;
   }
   function draw() {
-    g.clearRect(0, 0, W, H);
-    const S = section.getBoundingClientRect(), T = section.querySelector('.txt').getBoundingClientRect(), x0 = T.left - S.left - 36, x1 = T.right - S.left + 10, y0 = T.top - S.top - 36, y1 = T.bottom - S.top + 30;
+    const m = main.getBoundingClientRect(), x0 = m.left, y0 = m.top, seam = y0 + top, lower = seam < vh && m.bottom > 0;
+    gs.setTransform(D, 0, 0, D, 0, 0); gs.clearRect(0, 0, vw, vh); gs.save(); gs.beginPath(); gs.rect(0, 0, vw, Math.max(0, Math.min(vh, seam))); gs.clip();
+    if (lower) { gh.setTransform(D, 0, 0, D, 0, 0); gh.clearRect(0, 0, W, H - top); }
     for (const b of notes) {
-      const { img, text } = b.note, p = b.position;
-      b.note.f += ((p.x > x0 && p.x < x1 && p.y > y0 && p.y < y1 ? .15 : 1) - b.note.f) * .14;      // fade while passing behind the words
-      g.save(); g.globalAlpha = b.note.f; g.translate(p.x, p.y); g.rotate(b.angle); g.drawImage(img.c, -img.S / 2, -img.S / 2, img.S, img.S); g.restore();
+      const { img } = b.note, { x, y } = b.position; b.note.f += ((words.some(w => x > w[0] && x < w[1] && y > w[2] && y < w[3]) ? .14 : 1) - b.note.f) * .14;
+      const put = (g, dx, dy) => { g.save(); g.globalAlpha = b.note.f; g.translate(x + dx, y + dy); g.rotate(b.angle); g.drawImage(img.c, -img.S / 2, -img.S / 2, img.S, img.S); g.restore(); };
+      if (y < top + 60 && y + y0 > -60 && y + y0 < vh + 60) put(gs, x0, y0);
+      if (lower && y > top - 60) put(gh, 0, -top);
     }
+    gs.restore();
   }
   function tick(now) {
-    if (!on) return;
-    acc += Math.min(60, now - last); last = now;
-    while (acc >= 16.6) { step(16.6); acc -= 16.6; }
-    if (now > due) { if (notes.length < room()) drop(); due = now + 1100; }
+    acc += Math.min(50, now - last); last = now; while (acc >= 16.6) { step(); acc -= 16.6; }
+    if (now > due) { due = now + every(); if (trim()) drop(); }
     draw(); requestAnimationFrame(tick);
   }
-  const start = () => {
-    fit();
-    const first = calm ? room() * .6 : 7;
-    for (let i = 0; i < first; i++) { drop(H * .5); for (let k = 0; k < 40; k++) step(16.6); }
-    for (let k = 0; k < 260; k++) step(16.6);
-    for (const b of notes) b.note.f = 1;
-    draw();
-    new ResizeObserver(() => { const h = H; fit(); if (h !== H) for (const b of notes) Body.translate(b, { x: 0, y: H - h }); draw(); }).observe(section);
-    section.addEventListener('pointermove', e => { const r = section.getBoundingClientRect(); ptr.tx = e.clientX - r.left; ptr.ty = e.clientY - r.top; if (!ptr.live) { ptr.live = true; Body.setPosition(broom, { x: ptr.tx, y: ptr.ty }); } });
-    section.addEventListener('pointerleave', () => { ptr.live = false; Body.setVelocity(broom, { x: 0, y: 0 }); Body.setPosition(broom, { x: -900, y: -900 }); });
-    if (!calm) seen(section, v => { if (v && !on) { on = true; last = performance.now(); requestAnimationFrame(tick); } else if (!v) on = false; });
-  };
-  document.fonts.load('500 10px Inter').then(start, start);
+  fit();
+  // A heap is already there, and notes are already on their way below the first screen
+  for (let i = 0, m = most() * (calm ? 1 : .5); i < m; i++) { drop(H - 330); for (let k = 0; k < 16; k++) step(); } for (let k = 0; k < 160; k++) step();
+  if (!calm) for (let y = vh * .9; y < H - 400; y += every() * .2) drop(y);
+  draw();
+  const refit = () => { fit(); draw(); }; new ResizeObserver(() => { if (main.clientWidth !== Math.round(W) || Math.abs(main.offsetHeight - H) > 1) refit(); }).observe(main); addEventListener('resize', refit);
+  if (calm) { addEventListener('scroll', draw, { passive: true }); return; }
+  addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; ptr.x = e.clientX - main.getBoundingClientRect().left; ptr.y = e.clientY; if (!ptr.live) { ptr.live = true; Body.setPosition(broom, { x: ptr.x, y: ptr.y - main.getBoundingClientRect().top }); } });
+  document.documentElement.addEventListener('pointerleave', () => { ptr.live = false; Body.setVelocity(broom, { x: 0, y: 0 }); Body.setPosition(broom, { x: -900, y: -900 }); });
+  last = performance.now(); requestAnimationFrame(tick);
 }
+document.fonts.load('500 10px Inter').then(rain, rain);
 
 // Muybridge, The Horse in Motion (1878): 11 frames at 12 fps
 function horse(el, show) {
@@ -117,4 +117,35 @@ function horse(el, show) {
   if (calm) return;
   const tick = now => { if (!on) return; if (now - t > 1000 / 12) { t = now; i = (i + 1) % 11; show(i); } requestAnimationFrame(tick); };
   seen(el, v => { if (v && !on) { on = true; requestAnimationFrame(tick); } else if (!v) on = false; });
+}
+
+
+{
+const G = '#00be5a', K = '#0b0b0b';
+// The Arisi logo set in halftone
+const wd = document.querySelector('.word'), lm = new Image();
+function word() {
+  const W = Math.round(wd.clientWidth), H = Math.round(wd.clientHeight), d = 2, g = wd.getContext('2d'), m = document.createElement('canvas'); if (!W || !H) return;
+  wd.width = W * d; wd.height = H * d; g.scale(d, d); m.width = W; m.height = H;
+  const x = m.getContext('2d', { willReadFrequently: true }); x.drawImage(lm, 0, 0, W, H);
+  const D = x.getImageData(0, 0, W, H).data, c = Math.max(2.6, H / 52), h = c / 2; g.fillStyle = '#f9f4e5'; g.beginPath();
+  for (let j = 0, y = h / 2; y < H; j++, y += h) for (let i = j % 2 ? h : 0; i < W; i += c) if (D[(Math.floor(y) * W + Math.floor(i)) * 4 + 3] > 120) { const r = c * (.3 + .3 * (y / H)); g.moveTo(i + r, y); g.arc(i, y, r, 0, 7); }
+  g.fill();
+}
+lm.onload = () => new ResizeObserver(word).observe(wd);
+lm.src = 'home/logo_mask.png';
+
+// Horse as green halftone on black
+const hc = document.querySelector('.horse canvas'), hg = hc.getContext('2d'), nums = document.querySelector('.horse div'), im = new Image();
+nums.innerHTML = Array.from({ length: 11 }, (_, i) => `<span>${i + 1}</span>`).join('');
+im.onload = () => {
+  const c = document.createElement('canvas'); c.width = 284 * 11; c.height = 183; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0);
+  hc.width = 284 * 3; hc.height = 183 * 3; hg.scale(3, 3);
+  horse(hc, i => {
+    const D = x.getImageData(i * 284, 0, 284, 183).data; hg.fillStyle = K; hg.fillRect(0, 0, 284, 183);
+    for (const pass of [0, 1]) { hg.fillStyle = pass ? G : '#3a3a3c'; hg.beginPath(); for (let j = 0, y = 1; y < 183; j++, y += 1.7) for (let a = j % 2 ? 1.7 : 0; a < 284; a += 3.4) { const v = D[(Math.floor(y) * 284 + Math.floor(a)) * 4] > 110; if (v == pass) { const r = pass ? 1.35 : .55; hg.moveTo(a + r, y); hg.arc(a, y, r, 0, 7); } } hg.fill(); }
+    [...nums.children].forEach((s, k) => s.innerHTML = k === i ? `<b>${k + 1}</b>` : k + 1);
+  });
+};
+im.src = 'home/horse.png';
 }
