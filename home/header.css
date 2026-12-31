@@ -1,0 +1,12 @@
+/* The one header, shared by every page. Changed it? Raise ?v= on its link in all pages, so browsers don't show the old copy. */
+@font-face{font-family:Inter;src:url(inter.woff2) format('woff2');font-weight:100 900;font-display:swap}
+.stick{position:sticky;top:0;z-index:9;background:#0b0b0b}
+.stick header{max-width:1420px;margin:0 auto;display:flex;align-items:center;gap:8px 28px;padding:10px clamp(16px,3vw,44px);font:500 16px/1 Inter,"Segoe UI",Arial,sans-serif}
+.stick .home{display:block;border-radius:8px}.stick .logo{height:32px;width:auto;display:block}
+.stick .tabs{display:flex;gap:4px;margin:0 auto 0 0}.stick .sign{display:flex;gap:4px}
+.stick .tabs a,.stick .sign button{position:relative;display:inline-flex;align-items:center;height:44px;padding:0 12px;border:0;border-radius:.55rem;background:none;color:#d0c9ba;font:inherit;text-decoration:none;white-space:nowrap;cursor:pointer}
+.stick .tabs a:hover,.stick .sign button:hover{background:#2a2a2b;color:#f9f4e5}
+.stick .tabs a[aria-current]{color:#f9f4e5}.stick .tabs a[aria-current]::after{content:"";position:absolute;left:12px;right:12px;bottom:5px;height:2px;border-radius:2px;background:#00be5a}
+.stick .sign button{color:#f9f4e5}.stick .sign .up,.stick .sign .up:hover{color:#00be5a}
+.stick :focus-visible{outline:none;box-shadow:0 0 0 3px rgba(12,165,186,.6)}
+@media(max-width:800px){.stick header{flex-wrap:wrap;justify-content:space-between}.stick .tabs{order:3;width:100%;margin:0 -12px}.stick .sign{margin-right:-12px}}
