@@ -1,80 +1,110 @@
 <!DOCTYPE html>
-<html lang="en" data-look="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="icon" type="image/svg+xml" href="/favicon-light.svg" media="(prefers-color-scheme: light)"><link rel="icon" type="image/svg+xml" href="/favicon-dark.svg" media="(prefers-color-scheme: dark)"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<title>Arisi — Early access</title>
-<meta name="description" content="Your film is not a spreadsheet. Yet most animation productions run on Sheets, Drive and WhatsApp. We're building something better.">
-<meta property="og:title" content="Arisi — Early access">
-<meta property="og:description" content="Your film is not a spreadsheet. Yet most animation productions run on Sheets, Drive and WhatsApp. We're building something better.">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="icon" type="image/svg+xml" href="/favicon-light.svg" media="(prefers-color-scheme: light)"><link rel="icon" type="image/svg+xml" href="/favicon-dark.svg" media="(prefers-color-scheme: dark)"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>Arisi: creativity should not be in your spreadsheets</title>
+<meta name="description" content="Arisi keeps every shot, drawing and note in one place, for films, graphic novels and children's books.">
+<meta property="og:title" content="Arisi: creativity should not be in your spreadsheets">
+<meta property="og:description" content="Arisi keeps every shot, drawing and note in one place, for films, graphic novels and children's books.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://getarisi.com/">
 <meta property="og:image" content="https://getarisi.com/home/demo.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <style>
-/* ARISI UI tokens */
+/* ARISI UI tokens (dark) */
 @font-face{font-family:Inter;src:url(home/inter.woff2) format('woff2');font-weight:100 900;font-display:swap}
-:root{--background:#f9f4e5;--foreground:#212124;--card:#fff;--muted:#f0e8d7;--muted-foreground:#595854;--border:#dbd1bd;--input:#c9bfad;--primary:#00be5a;--primary-foreground:#212124;
---iris:#212124;--sclera:#f9f4e5;--radius-lg:.75rem;--radius-xl:1.05rem;--radius-3xl:1.65rem;
---shadow-sm:0 1px 2px 0 rgba(33,33,36,.06);--shadow-lg:0 12px 32px -8px rgba(33,33,36,.24),0 4px 8px -4px rgba(33,33,36,.12);--peek:150px}
-[data-look=dark]{color-scheme:dark;--background:#212124;--foreground:#f9f4e5;--card:#2d2d30;--muted:#373738;--muted-foreground:#d0c9ba;--border:#50504d;--input:#6a685f}
-*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:64px}[hidden]{display:none!important}
+:root{color-scheme:dark;--background:#0b0b0b;--foreground:#f9f4e5;--card:#2d2d30;--muted:#2a2a2b;--muted-foreground:#d0c9ba;--border:#333331;--primary:#00be5a;--primary-foreground:#212124;--iris:#0b0b0b;--sclera:#f9f4e5;--radius-lg:.75rem;--radius-xl:1.05rem;--shadow-lg:0 24px 60px -16px rgba(0,0,0,.6),0 6px 14px -6px rgba(0,0,0,.35);--gut:clamp(20px,5.5vw,84px)}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:80px}
 body{margin:0;overflow-x:clip;background:var(--background);color:var(--foreground);font:18px/1.5 Inter,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
-h1,h2,p,ul{margin:0;padding:0}ul{list-style:none}h1,h2{font-weight:700;letter-spacing:-.035em;line-height:1.04;text-wrap:balance}canvas{display:block}section,footer{position:relative}
-.btn{display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 24px;border:0;border-radius:var(--radius-lg);background:var(--primary);color:var(--primary-foreground);font:500 16px/1 Inter,"Segoe UI",Arial,sans-serif;text-decoration:none;white-space:nowrap;cursor:pointer;transition:background-color .15s cubic-bezier(.4,0,.2,1)}
-.btn:hover{background:color-mix(in srgb,var(--primary) 90%,transparent)}
-:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(0,190,90,.5)}
-header{position:sticky;top:0;z-index:9;background:var(--background);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:8px 20px;padding:10px clamp(16px,3vw,44px)}.logo{height:32px;width:auto;display:block}
-.tabs{display:flex;gap:4px;margin-left:auto}.tabs a{display:inline-flex;align-items:center;height:36px;padding:0 12px;border-radius:.55rem;color:var(--muted-foreground);font-size:15px;font-weight:500;text-decoration:none;white-space:nowrap;transition:background-color .15s}.tabs a:hover{background:var(--muted);color:var(--foreground)}
-@media(max-width:800px){header{flex-wrap:wrap}html{scroll-padding-top:112px}.tabs{order:3;width:calc(100% + 16px);justify-content:space-between;gap:0;margin:0 -8px}.tabs a{padding:0 8px}}@media(max-width:350px){.tabs a{padding:0 5px;font-size:14px}}
-.vid{position:relative;aspect-ratio:16/9;overflow:hidden;background:var(--iris);border-radius:var(--radius-xl);box-shadow:var(--shadow-lg)}
-.vid video{position:absolute;inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px);display:block;object-fit:cover}
-.vid button{position:absolute;inset:0;width:100%;border:0;padding:0;background:none;cursor:pointer;display:grid;place-items:center;border-radius:inherit}
-.vid button svg{width:76px;height:76px;padding:18px 15px 18px 21px;border-radius:50%;background:var(--primary);fill:var(--primary-foreground);transition:transform .18s}.vid button:hover svg{transform:scale(1.06)}
-.hero{overflow:hidden;height:calc(100svh - var(--peek));min-height:500px;max-height:1300px}
-.hero-in{height:100%;max-width:1420px;margin:0 auto;padding:clamp(24px,4.6vh,60px) 20px clamp(24px,4vh,48px);display:flex;flex-direction:column;align-items:center;text-align:center}
-h1{font-size:clamp(38px,min(5.6vw,8.8vh),92px)}.hero p{margin:clamp(8px,1.6vh,18px) 0 clamp(14px,2.2vh,26px);font-size:clamp(17px,1.45vw,20px);color:var(--muted-foreground)}
-.hero .vid{flex:1 1 0;min-height:0;max-width:100%;margin-top:clamp(18px,3vh,34px);z-index:1}
-.mess{overflow:hidden;border-block:1px solid var(--border)}.notes{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.mess-in{position:relative;max-width:1420px;margin:0 auto;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(28px,4.5vw,72px);padding:clamp(48px,7.5vh,88px) clamp(20px,3.5vw,52px) clamp(180px,27vh,270px)}
-.txt{align-self:start}h2{font-size:clamp(34px,3.7vw,56px)}.mess p{margin-top:18px;font-size:19px;color:var(--muted-foreground);max-width:22em}
-.join{padding:clamp(72px,11vh,120px) 20px clamp(72px,11vh,120px)}
-.card{position:relative;max-width:1040px;margin:0 auto;background:var(--card);border:1px solid var(--border);border-radius:var(--radius-3xl);box-shadow:var(--shadow-sm);padding:clamp(44px,6vw,76px) clamp(22px,5vw,72px);text-align:center}
-.card h2{font-size:clamp(34px,4.6vw,62px);max-width:12.5em;margin:0 auto}.card p{margin:16px auto 28px;color:var(--muted-foreground)}.joined{font-weight:600;color:var(--foreground)!important}
-form{display:flex;gap:8px;justify-content:center;width:100%;max-width:480px;margin:0 auto}
-form input{flex:1;height:44px;padding:0 14px;border:1px solid var(--input);border-radius:var(--radius-lg);background:var(--background);color:var(--foreground);font:16px Inter,"Segoe UI",Arial,sans-serif}form input::placeholder{color:var(--muted-foreground);opacity:1}form input:focus-visible{border-color:var(--primary)}
-footer{background:var(--iris);color:var(--sclera);font-size:15px;overflow:hidden;border-top:1px solid var(--border)}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}h1,h2{font-weight:700;letter-spacing:-.035em;line-height:1.05;text-wrap:balance}canvas{display:block}section,footer{position:relative}
+:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(12,165,186,.6)}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 24px;border-radius:var(--radius-lg);background:var(--primary);color:var(--primary-foreground);font-size:16px;font-weight:500;line-height:1;text-decoration:none;white-space:nowrap;transition:background-color .15s}.btn:hover{background:color-mix(in srgb,var(--primary) 90%,transparent)}
+.btn.ghost{background:none;color:var(--foreground);padding:0 16px}.btn.ghost:hover{background:var(--muted)}
+.stick{position:sticky;top:0;z-index:9;background:var(--background)}
+header{max-width:1420px;margin:0 auto;display:flex;align-items:center;gap:8px 28px;padding:10px clamp(16px,3vw,44px)}.logo{height:32px;width:auto;display:block}.home{border-radius:8px}
+.tabs{display:flex;gap:4px;margin-right:auto}.tabs a{display:inline-flex;align-items:center;height:44px;padding:0 12px;border-radius:.55rem;color:var(--muted-foreground);font-size:16px;font-weight:500;text-decoration:none}.tabs a:hover{background:var(--muted);color:var(--foreground)}
+.sign{display:flex;gap:4px}
+/* Sticky notes fall behind the words and pictures */
+main{position:relative;isolation:isolate;overflow-x:clip}
+.sky{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:-1;pointer-events:none}
+/* Product pictures */
+.vid{position:relative;aspect-ratio:16/9;overflow:hidden;background:#000;border-radius:var(--radius-xl);box-shadow:var(--shadow-lg);outline:1px solid var(--border);outline-offset:-1px}
+.vid video{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
+.vid::after{content:"";position:absolute;inset:0;border:1px solid var(--border);border-radius:inherit;pointer-events:none;z-index:4}
+.pp{position:absolute;left:4px;bottom:4px;z-index:5;width:44px;height:44px;border:0;background:none;padding:12px;cursor:pointer;opacity:0;transition:opacity .15s;border-radius:10px}.pp svg{width:20px;height:20px;fill:#fff;filter:drop-shadow(0 1px 3px #000)}.vid:hover .pp,.pp:focus-visible,.pp[aria-pressed=true]{opacity:1}@media(hover:none){.pp{opacity:.85}}
+/* 1: hero */
+.hero{padding:clamp(48px,9vh,96px) var(--gut) 0;text-align:center}
+h1{font-size:clamp(38px,5.5vw,80px);max-width:12.6em;margin:0 auto}.hero p{margin:22px auto 0;max-width:34em;font-size:clamp(17px,1.5vw,21px);color:var(--muted-foreground);text-wrap:balance}
+.hero .vid{width:min(100%,1000px);margin:clamp(40px,8vh,84px) auto 0}
+/* 2: three things */
+.row{max-width:1420px;margin:0 auto;padding:0 var(--gut);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,6vw,96px);align-items:center}
+h2{font-size:clamp(34px,3.9vw,56px)}.txt p{margin-top:16px;font-size:clamp(17px,1.45vw,20px);color:var(--muted-foreground);max-width:25em;text-wrap:pretty}
+.three{padding-block:clamp(110px,15vw,210px) clamp(100px,14vw,200px)}
+.trio{position:relative;width:100%;max-width:560px;aspect-ratio:1/.98;justify-self:end}
+.trio figure{position:absolute;margin:0;width:51%;transition:transform .35s cubic-bezier(.2,.8,.3,1)}.trio figure>div{aspect-ratio:1;overflow:hidden;border-radius:10px;box-shadow:var(--shadow-lg);position:relative}
+.trio figcaption{position:absolute;left:12px;bottom:12px;padding:5px 12px;border-radius:99px;background:var(--sclera);color:var(--iris);font-size:15px;font-weight:600;line-height:1.3;white-space:nowrap}
+.trio .f2 figcaption{left:auto;right:12px}.trio img{width:100%;height:100%;object-fit:cover;display:block}
+.f1{left:0;top:13%;transform:rotate(-3deg)}.f2{right:0;top:0;transform:rotate(3deg)}.f3{left:23%;bottom:0;transform:rotate(-1deg)}
+.trio figure:hover{transform:translateY(-8px)}
+.comic{background:#fffdf6;padding:5%;display:grid;grid-template:1.05fr 1fr .95fr/1fr 1fr;gap:3%}.comic span{border:2px solid #212124;background:#fff center/cover;position:relative}.comic span:first-child,.comic span:last-child{grid-column:1/-1}
+.pbook{background:url(home/art/book.jpg) 12% 50%/auto 100%}.pbook p{position:absolute;inset:7% 7% auto;color:#fff;font:600 clamp(13px,1.5vw,20px)/1.25 Georgia,"Times New Roman",serif;text-align:center;text-shadow:0 1px 6px #0b2b33}
+/* 3 to 6: rows */
+.rows{display:grid;gap:clamp(84px,11vw,168px)}.rows .row{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start}.rows .row.r{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}.rows .txt{padding-top:clamp(0px,2.6vw,44px)}
+.rows .big p{margin:0;font-size:clamp(24px,2.4vw,34px);font-weight:600;letter-spacing:-.02em;line-height:1.25;color:var(--foreground);max-width:15em}.rows .big{align-self:center;padding:0}
+.more{text-align:center;padding:clamp(100px,14vw,200px) var(--gut) clamp(90px,12vw,170px)}
+/* 7: the heap */
+.pile{overflow:hidden;min-height:clamp(480px,56vw,700px)}.pile canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pile .txt{position:relative;width:max-content;max-width:calc(100% - 2*var(--gut));margin:0 auto;padding-top:clamp(56px,7vw,100px)}.pile p{margin:0;max-width:27em;font-size:clamp(20px,2.1vw,30px);line-height:1.4;color:var(--foreground)}.pile a{color:inherit;text-decoration:underline;text-decoration-color:var(--primary);text-decoration-thickness:2px;text-underline-offset:5px}.pile a:hover{color:var(--primary)}
+/* Footer: as it is on the live site */
+footer{background:var(--iris);color:var(--sclera);font-size:15px;overflow:hidden}
 .foot{max-width:1420px;margin:0 auto;padding:56px clamp(20px,3.5vw,52px) 40px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(48px,8vw,110px) 40px}.co{color:#d0c9ba}
 footer nav{display:flex;gap:clamp(28px,4vw,64px);justify-content:flex-end}footer li+li{margin-top:9px}footer a{color:inherit;text-decoration:none}footer a:hover{text-decoration:underline;text-underline-offset:4px}
 .marks{--ar:3.4665;--h:clamp(96px,10.4vw,150px);grid-column:1/-1;display:flex;justify-content:space-between;align-items:flex-start;gap:24px}.word{height:var(--h);aspect-ratio:var(--ar)}
-.horse{width:calc(var(--h)*284/183)}.horse canvas{width:100%;height:var(--h);border:1px solid #50504d;border-radius:var(--radius-lg)}.horse div{display:flex;justify-content:space-between;gap:4px;margin-top:10px;font-size:13px;font-variant-numeric:tabular-nums;color:#8a857b}.horse b{color:var(--primary)}
-@media(max-width:800px){.hero{height:auto;min-height:0;max-height:none}.hero-in{padding:44px 18px 40px}.hero .vid{flex:none;width:100%}.mess-in{grid-template-columns:minmax(0,1fr)}.foot{grid-template-columns:minmax(0,1fr)}footer nav{justify-content:flex-start;flex-wrap:wrap}form{flex-direction:column}form input{flex:none;width:100%}.marks{flex-direction:column;gap:40px}.word{height:auto;width:62%}.horse{width:62%}.horse canvas{height:auto;aspect-ratio:284/183}.vid button svg{width:60px;height:60px;padding:14px 12px 14px 16px}}
+.horse{width:calc(var(--h)*284/183)}.horse canvas{width:100%;height:var(--h);border:1px solid #50504d;border-radius:var(--radius-lg)}.horse div{display:flex;justify-content:space-between;gap:4px;margin-top:10px;font-size:13px;font-variant-numeric:tabular-nums;color:#a8a295}.horse b{color:var(--primary)}
+/* App scenes. 1em = 1% of the picture's width */
+.scene{container-type:inline-size;background:#000}.st{position:absolute;inset:0;font-size:1cqw;color:#fff;line-height:1.3;overflow:hidden;user-select:none}
+.st>*,.st .a{position:absolute}.st i{font-style:normal}
+.st .t{font-size:1.9em;white-space:nowrap}.st .g{color:#b5b5b5}
+.tile{width:9em;border-radius:.7em;border:.12em solid var(--c);background:color-mix(in srgb,var(--c) 22%,#121212);color:color-mix(in srgb,var(--c) 70%,#fff);transition:opacity .35s,transform .45s cubic-bezier(.2,.9,.3,1.1)}.tile b{font-size:1.38em;font-weight:600;display:block;text-align:center;padding:.7em .2em;line-height:1.2}
+.sc{position:absolute;width:20em;height:24.4em;border:.12em solid #3a3a3a;border-radius:.8em;background:#121212;transition:transform .5s cubic-bezier(.2,.9,.3,1.05),opacity .35s,box-shadow .3s,border-color .3s}
+.sc>b{position:absolute;left:1em;top:.55em;font-size:1.5em;font-weight:500}.pic{position:absolute;left:1em;right:1em;top:3.6em;aspect-ratio:16/9;border-radius:.5em;border:.12em dashed #4a4a4a;overflow:hidden}.pic span{position:absolute;inset:0;display:grid;place-items:center;color:#a5a5a5}.pic span i{font-size:1.4em}.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(.86);transition:opacity .3s,transform .4s cubic-bezier(.2,.9,.3,1.2)}.on>.pic{border-style:solid;border-color:transparent}.on>.pic img{opacity:1;transform:none}
+.ft{position:absolute;left:1em;right:1em;top:15.6em;height:7em}.ft>i{font-size:1.45em;line-height:1.35;color:#c9c9c9;display:block;transition:opacity .3s}.sc:not(.on) .ft>i{opacity:0}.ft u{position:absolute;left:0;top:2.6em;width:3em;height:3em;border-radius:50%;background:#fd5e00;color:#212124;text-decoration:none;display:grid;place-items:center}.ft u i{font-size:1.4em;font-weight:700}.ft s{position:absolute;left:4em;right:0;top:2.6em;height:3em;border-radius:.5em;background:#3b82f6;color:#fff;text-decoration:none;display:grid;align-items:center;padding-left:1em;transition:background .3s}.ft s i{font-size:1.4em;font-weight:500}.ft s i+i{display:none}.on .ft s{background:#22c55e;color:#0c2a18}.on .ft s i{display:none}.on .ft s i+i{display:block}
+.sc.lift{z-index:4;box-shadow:0 2em 4em #000;border-color:var(--primary)}.sc.glow{border-color:var(--primary);box-shadow:0 0 0 .3em rgba(0,190,90,.35)}
+.cur{left:0;top:0;width:3.4em;height:3.4em;z-index:9;transition:transform var(--d,.8s) cubic-bezier(.45,.05,.25,1);filter:drop-shadow(0 .2em .3em rgba(0,0,0,.6))}.cur svg{width:100%;height:100%;display:block;transition:transform .12s}.cur.dn svg{transform:scale(.8)}
+.pop{background:#2d2d30;border:.12em solid #50504d;border-radius:1.2em;box-shadow:0 2em 5em rgba(0,0,0,.75);transition:opacity .22s,transform .25s;z-index:6}.hid{opacity:0;transform:translateY(1em) scale(.97);pointer-events:none}
+.gb{background:#00be5a;color:#212124;border-radius:.6em;font-weight:600;display:grid;place-items:center;transition:filter .15s}.sb{background:#41413c;border-radius:.6em;display:grid;place-items:center;transition:background .15s}.sb.sel{background:#145039;outline:.15em solid #00be5a}
+.fin{background:#f9f4e5;color:#212124;border-radius:1.2em;box-shadow:0 2em 5em #000;transition:opacity .4s,transform .4s;z-index:3}
+.file{position:absolute;width:12em;transition:transform .5s cubic-bezier(.4,0,.2,1),opacity .25s;border-radius:.6em;padding:.5em}.file img{width:100%;display:block;border-radius:.3em}.file i{display:block;font-size:1.35em;text-align:center;margin-top:.35em}.file.sel{background:rgba(0,190,90,.28)}
+.line{width:.35em;border-radius:1em;background:#00be5a;transition:opacity .2s,transform .3s}
+@media(max-width:800px){body{font-size:17px}header{flex-wrap:wrap;justify-content:space-between}.tabs{order:3;width:100%;margin:0 -8px;justify-content:flex-start}.btn{padding:0 16px}.row,.rows .row,.rows .row.r{grid-template-columns:minmax(0,1fr);gap:26px}.rows .row.r .vid{order:2}.rows .row .txt{padding:0;order:1}.rows .row .vid{order:2}.trio{justify-self:center;margin-top:20px}.pbook p{font-size:15px}.trio figcaption{font-size:13px;padding:4px 9px;left:8px;bottom:8px}.foot{grid-template-columns:minmax(0,1fr)}footer nav{justify-content:flex-start;flex-wrap:wrap}.marks{flex-direction:column;gap:40px}.word{height:auto;width:62%}.horse{width:62%}.horse canvas{height:auto;aspect-ratio:284/183}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
-html[data-look=light]{color-scheme:light}html[data-look=dark]{color-scheme:dark}
 </style></head><body>
+<div class="stick"><header><a href="#top" class="home"><svg class="logo" role="img" aria-label="Arisi" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3382.56 1080"><g><path fill="#00be5a" d="M880.65,304.48l-28.84-4c-.57-.14-1.42-.35-2.28,2.87-3.73,65.48-19.14,123.35-45.79,172.01-26.18,47.8-63.07,86.54-109.67,115.14l-3.54,2.17-13.53-28.06,2.71-1.81c38.86-25.99,66.86-62.51,83.24-108.53,15.34-43.09,21.01-95.97,16.87-157.17v-.25c0-1.24-.31-4.12-3.12-4.15l-28.71.99c-1.85,0-3.11,1.22-3.16,3.05,4.89,64.27-.98,117.88-17.43,159.33-16.28,41-43.35,71.33-80.46,90.14-32.97,17.3-74.69,26.33-120.52,26.09-52.85-.27-107.65-12.62-162.88-36.7-3.41-.62-4.22.07-5.28,2.73l-9.9,23.76c-1.15,2.87-1.04,2.98,1.06,4.04,108.39,45,214.97,51.35,292.41,17.42l3.22-1.41,14.09,27.21-3.58,1.64c-56.21,25.75-120.83,38.82-187.44,38.82-45.39,0-91.68-6.06-136.93-18.33-3.81-.74-3.98.13-4.36,2.02l-.04.17-5.91,23.62c-.75,3.84.12,4.01,2.02,4.39l.28.07c65.35,18.47,132.15,24.37,198.54,17.54,61.63-6.34,120.81-23.92,171.14-50.83,56.5-29.94,101.76-73.22,134.51-128.64,32.36-54.75,51.26-119.14,56.17-191.37l.06-.48c.31-1.54.51-2.57-2.97-3.48Z"></path><path fill="#00be5a" d="M1041.13,787.77l-.1-.19c-.98-1.95-2.58-2.39-4.78-1.32-64.74,36.07-122.41,49.49-171.41,39.88-31.5-6.47-58.65-24.17-83.02-54.1l-6.07-7.45,9.51,1.37c47.33,6.82,87.59,3.95,130.52-9.31,56.85-19.29,94.52-58.24,115.14-119.07.81-2.86.92-4.73.35-5.71-.68-1.18-2.88-1.95-4.6-2.38l-.2-.06c-52.25-16.15-106.46-16.18-148.72-.08-46.31,17.11-85.41,49.1-119.57,97.81l-3.44,4.9-2.91-5.23c-7.02-12.64-13.94-26.43-22.42-44.74l-1.48-3.19,3.08-1.68c67.69-36.96,129.8-94.08,179.62-165.17,49.18-70.19,86.31-153.79,107.37-241.77l.09-.31c3.34-10.03.15-16.74-9.48-19.96-67.84-24.35-144.09-37.99-220.58-39.46-84.22-1.62-166.61,11.96-238.26,39.28l-5.04,1.92-.05-5.39c-.34-41.09,9.12-83.22,28.92-128.79,1.01-2.55.55-3.7-2.05-5.02l-21.85-8.95c-2.05-1.03-2.79-.81-3.8,1.17-23.27,56.64-33.28,109.31-29.73,156.54l.19,2.58-2.35,1.1c-15.81,7.39-31.17,15.54-45.68,24.22-4.54,2.73-9.21,5.66-13.87,8.71l-3.58,2.35-1.85-3.86c-20.28-42.25-28.1-88.41-23.9-141.12l.06-.44c.31-1.53.51-2.56-2.89-3.46l-22-2.04c-2.06-.51-3,1.96-3.28,2.93-4.87,61.56,4.84,116.16,28.86,162.25l1.44,2.76-2.45,1.92c-57.16,44.9-104.94,105.23-142.01,179.31-35.9,71.74-59.98,152.65-71.57,240.46l-.08.42c-1.25,5-.65,9.54,1.69,12.78,2.23,3.09,5.95,4.92,10.77,5.29l.38.05c74.62,13.48,152.86,15.25,232.55,5.26,83.27-10.44,163.57-33.24,238.65-67.79l3.4-1.56,1.57,3.4c7.33,15.85,14.36,29.8,21.47,42.65l2.49,4.5-5.04,1c-57.11,11.31-106.09,26.36-134.38,41.29-24.92,12.89-65.69,58.52-87.59,83.04-2.72,3.04-5.15,5.76-7.21,8.04-12.15,13.36-47.5,7.17-67.09.09-2.49-.57-4.7-.01-5.68,1.45l-.19.26-3.83,4.78c-.87,1.46.08,3.48,1.45,4.92l62.23,50.38.14.14c.63.64,1.35.67,1.84.6.86-.14,1.6-.72,2.04-1.6l.18-.36.25-.31c57.64-72.05,92.3-107.81,119.63-123.42,32.26-17.69,91.35-30.83,139.23-40.3l2.4-.48,1.4,2.01c33.2,47.7,70.62,74.78,114.39,82.79,54.03,9,110.4-6.21,148.17-20.56,21.6-8.1,57.37,17.26,67.82,25.22,4.58,3.67,6.17,2.08,6.93,1.32l3.95-3.95c1.48-1.48,1.7-1.7.38-4.38l-44.46-68.17ZM470.77,326.53c5.55-3.62,11.09-7.05,16.48-10.19,9.76-5.7,19.98-11.2,30.38-16.35l4.14-2.04,1.16,4.47c4.18,16.11,10.2,31.85,17.9,46.76l1.84,3.56-3.68,1.6c-2.25.98-4.48,2.04-6.62,3.15-7.93,4.3-15.2,9.82-21.54,16.38l-2.63,2.72-2.7-2.65c-13.6-13.37-25.63-27.54-35.76-42.12l-2.2-3.17,3.23-2.11ZM700.25,655.88c-71.95,35.97-148.73,60.36-228.2,72.47-38.53,5.87-77.25,8.81-115.87,8.81-36.38,0-72.67-2.6-108.64-7.81l-3.75-.54.59-3.75c12.41-79.33,35.38-152.04,68.28-216.12,34.13-66.47,77.55-120.8,129.07-161.5l3.02-2.39,2.31,3.08c12.7,16.97,27.93,32.72,45.28,46.82l2.26,1.84-1.22,2.65c-13.23,28.58-12.09,62.7,3.04,91.28,11.41,21.45,31.07,36.93,55.35,43.58,24.28,6.66,50.94,3.93,75.06-7.67,22.99-11.49,39.85-31.38,47.43-55.96,7.79-25.24,4.74-52.29-8.58-76.16-18.6-33.75-56.56-52.65-96.73-48.16l-2.81.31-1.08-2.61c-7.52-18.22-13.02-36.7-16.35-54.95l-.54-2.99,2.82-1.15c67.35-27.53,141.38-41.87,220.03-42.6,71.81-.67,144.22,10.45,209.34,32.16l3.36,1.12-.93,3.42c-46.78,171.85-152.4,312.72-282.55,376.82Z"></path></g><path fill="#00be5a" d="M3077.32,374.55c-18.48-18.48-42.48-28.65-67.6-28.65s-49.12,10.18-67.6,28.65c-18.48,18.48-28.65,42.48-28.65,67.6s10.18,49.12,28.65,67.6c18.48,18.48,42.48,28.65,67.6,28.65s49.12-10.18,67.6-28.65c18.48-18.48,28.65-42.48,28.65-67.6s-10.18-49.12-28.65-67.6Z"></path><rect fill="#00be5a" x="2953.47" y="579.9" width="113.5" height="247.5" rx="4.25" ry="4.25"></rect><path fill="#00be5a" d="M1735.72,725.9h-47c-20.3,0-34.39-11.66-38.67-31.98h0s-45-218.01-45-218.01c-6.22-31.08-20.01-56.59-39.91-73.8-19.82-17.15-45.9-26.21-75.42-26.21h-211c-2.94,0-4.25,1.31-4.25,4.25v93c0,2.94,1.31,4.25,4.25,4.25h163c30.25,0,51.27,17.12,57.67,46.96l47.03,232.16c3.79,22.27,14.59,39.83,32.09,52.19,17.31,12.23,40.9,18.69,68.21,18.69h89c2.94,0,4.25-1.31,4.25-4.25v-93c0-2.94-1.31-4.25-4.25-4.25Z"></path><path fill="#00be5a" d="M1333.72,596.9c-30.87,0-60.39,12.44-83.11,35.03-22.33,22.21-35.14,52.18-35.14,82.22,0,64.1,54.15,118.25,118.25,118.25,30.04,0,60.01-12.81,82.22-35.14,22.59-22.72,35.03-52.23,35.03-83.11s-12.77-59.96-35.03-82.22-52.23-35.03-82.22-35.03Z"></path><path fill="#00be5a" d="M2870.72,375.9h-223c-42.39,0-75.69,16.73-91.37,45.91-7.49,13.95-10.56,30.31-8.88,47.31,1.79,18.09,8.64,36.25,20.37,53.95l101,153c6.42,9.27,9.92,24.52,4.12,35.59-3.4,6.49-11.41,14.22-30.25,14.22h-171c-2.94,0-4.25,1.31-4.25,4.25v93c0,2.94,1.31,4.25,4.25,4.25h245c41.3,0,74.3-16.94,90.54-46.47,15.65-28.45,12.84-63.36-7.71-95.78l-103.99-161.98c-10.33-16.53-8.57-27.09-5.27-33.04,3.22-5.81,10.94-12.74,29.42-12.74h152c2.94,0,4.25-1.31,4.25-4.25l-1-93c0-2.94-1.31-4.25-4.25-4.25Z"></path><path fill="#00be5a" d="M2439.32,374.55c-18.48-18.48-42.48-28.65-67.6-28.65s-49.12,10.18-67.6,28.65c-18.48,18.48-28.65,42.48-28.65,67.6s10.18,49.12,28.65,67.6c18.48,18.48,42.48,28.65,67.6,28.65s49.12-10.18,67.6-28.65c18.48-18.48,28.65-42.48,28.65-67.6s-10.18-49.12-28.65-67.6Z"></path><rect fill="#00be5a" x="2315.47" y="579.9" width="113.5" height="247.5" rx="4.25" ry="4.25"></rect><path fill="#00be5a" d="M2272.72,725.9h-157c-14.53,0-24.43-4.36-29.42-12.96-6.19-10.66-2.87-26.09,3.16-36.65l88-153.01c21.58-37.27,24.63-76.57,8.17-105.12-15.71-27.25-46.93-42.26-87.92-42.26h-315c-2.94,0-4.25,1.31-4.25,4.25v443c0,2.94,1.31,4.25,4.25,4.25h105c2.94,0,4.25-1.31,4.25-4.25v-335c0-6.63,4.12-10.75,10.75-10.75h127c17.97,0,25.58,6.68,28.8,12.28,3.37,5.87,5.32,16.42-4.56,33.36l-91.98,161.96c-19.58,34.87-21.37,71.03-4.88,99.2,16.07,27.46,48.01,43.2,87.62,43.2h228c2.94,0,4.25-1.31,4.25-4.25v-93c0-2.94-1.31-4.25-4.25-4.25Z"></path></svg></a><nav class="tabs" aria-label="Main"><a href="/features.html">Features</a><a href="/pricing.html">Pricing</a><a href="/changelog.html">Changelog</a></nav><div class="sign"><a class="btn ghost" href="https://app.getarisi.com">Sign in</a><a class="btn" href="https://app.getarisi.com">Sign up</a></div></header></div>
+<main id="top">
+<section class="hero"><div class="txt">
+<h1>Creativity should not be in your spreadsheets</h1>
+<p>Arisi keeps every shot, drawing and note in one place, so your team can get back to drawing.</p></div>
+<div class="vid"><video src="home/demo.mp4" poster="home/demo.jpg" data-from="2.6" data-to="88" muted playsinline preload="auto" aria-label="Arisi, from the project sheet to review and progress"></video></div>
+</section>
 
-<header><a href="#top" class="home"><svg class="logo" role="img" aria-label="Arisi" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3382.56 1080"><g><path fill="#00be5a" d="M880.65,304.48l-28.84-4c-.57-.14-1.42-.35-2.28,2.87-3.73,65.48-19.14,123.35-45.79,172.01-26.18,47.8-63.07,86.54-109.67,115.14l-3.54,2.17-13.53-28.06,2.71-1.81c38.86-25.99,66.86-62.51,83.24-108.53,15.34-43.09,21.01-95.97,16.87-157.17v-.25c0-1.24-.31-4.12-3.12-4.15l-28.71.99c-1.85,0-3.11,1.22-3.16,3.05,4.89,64.27-.98,117.88-17.43,159.33-16.28,41-43.35,71.33-80.46,90.14-32.97,17.3-74.69,26.33-120.52,26.09-52.85-.27-107.65-12.62-162.88-36.7-3.41-.62-4.22.07-5.28,2.73l-9.9,23.76c-1.15,2.87-1.04,2.98,1.06,4.04,108.39,45,214.97,51.35,292.41,17.42l3.22-1.41,14.09,27.21-3.58,1.64c-56.21,25.75-120.83,38.82-187.44,38.82-45.39,0-91.68-6.06-136.93-18.33-3.81-.74-3.98.13-4.36,2.02l-.04.17-5.91,23.62c-.75,3.84.12,4.01,2.02,4.39l.28.07c65.35,18.47,132.15,24.37,198.54,17.54,61.63-6.34,120.81-23.92,171.14-50.83,56.5-29.94,101.76-73.22,134.51-128.64,32.36-54.75,51.26-119.14,56.17-191.37l.06-.48c.31-1.54.51-2.57-2.97-3.48Z"></path><path fill="#00be5a" d="M1041.13,787.77l-.1-.19c-.98-1.95-2.58-2.39-4.78-1.32-64.74,36.07-122.41,49.49-171.41,39.88-31.5-6.47-58.65-24.17-83.02-54.1l-6.07-7.45,9.51,1.37c47.33,6.82,87.59,3.95,130.52-9.31,56.85-19.29,94.52-58.24,115.14-119.07.81-2.86.92-4.73.35-5.71-.68-1.18-2.88-1.95-4.6-2.38l-.2-.06c-52.25-16.15-106.46-16.18-148.72-.08-46.31,17.11-85.41,49.1-119.57,97.81l-3.44,4.9-2.91-5.23c-7.02-12.64-13.94-26.43-22.42-44.74l-1.48-3.19,3.08-1.68c67.69-36.96,129.8-94.08,179.62-165.17,49.18-70.19,86.31-153.79,107.37-241.77l.09-.31c3.34-10.03.15-16.74-9.48-19.96-67.84-24.35-144.09-37.99-220.58-39.46-84.22-1.62-166.61,11.96-238.26,39.28l-5.04,1.92-.05-5.39c-.34-41.09,9.12-83.22,28.92-128.79,1.01-2.55.55-3.7-2.05-5.02l-21.85-8.95c-2.05-1.03-2.79-.81-3.8,1.17-23.27,56.64-33.28,109.31-29.73,156.54l.19,2.58-2.35,1.1c-15.81,7.39-31.17,15.54-45.68,24.22-4.54,2.73-9.21,5.66-13.87,8.71l-3.58,2.35-1.85-3.86c-20.28-42.25-28.1-88.41-23.9-141.12l.06-.44c.31-1.53.51-2.56-2.89-3.46l-22-2.04c-2.06-.51-3,1.96-3.28,2.93-4.87,61.56,4.84,116.16,28.86,162.25l1.44,2.76-2.45,1.92c-57.16,44.9-104.94,105.23-142.01,179.31-35.9,71.74-59.98,152.65-71.57,240.46l-.08.42c-1.25,5-.65,9.54,1.69,12.78,2.23,3.09,5.95,4.92,10.77,5.29l.38.05c74.62,13.48,152.86,15.25,232.55,5.26,83.27-10.44,163.57-33.24,238.65-67.79l3.4-1.56,1.57,3.4c7.33,15.85,14.36,29.8,21.47,42.65l2.49,4.5-5.04,1c-57.11,11.31-106.09,26.36-134.38,41.29-24.92,12.89-65.69,58.52-87.59,83.04-2.72,3.04-5.15,5.76-7.21,8.04-12.15,13.36-47.5,7.17-67.09.09-2.49-.57-4.7-.01-5.68,1.45l-.19.26-3.83,4.78c-.87,1.46.08,3.48,1.45,4.92l62.23,50.38.14.14c.63.64,1.35.67,1.84.6.86-.14,1.6-.72,2.04-1.6l.18-.36.25-.31c57.64-72.05,92.3-107.81,119.63-123.42,32.26-17.69,91.35-30.83,139.23-40.3l2.4-.48,1.4,2.01c33.2,47.7,70.62,74.78,114.39,82.79,54.03,9,110.4-6.21,148.17-20.56,21.6-8.1,57.37,17.26,67.82,25.22,4.58,3.67,6.17,2.08,6.93,1.32l3.95-3.95c1.48-1.48,1.7-1.7.38-4.38l-44.46-68.17ZM470.77,326.53c5.55-3.62,11.09-7.05,16.48-10.19,9.76-5.7,19.98-11.2,30.38-16.35l4.14-2.04,1.16,4.47c4.18,16.11,10.2,31.85,17.9,46.76l1.84,3.56-3.68,1.6c-2.25.98-4.48,2.04-6.62,3.15-7.93,4.3-15.2,9.82-21.54,16.38l-2.63,2.72-2.7-2.65c-13.6-13.37-25.63-27.54-35.76-42.12l-2.2-3.17,3.23-2.11ZM700.25,655.88c-71.95,35.97-148.73,60.36-228.2,72.47-38.53,5.87-77.25,8.81-115.87,8.81-36.38,0-72.67-2.6-108.64-7.81l-3.75-.54.59-3.75c12.41-79.33,35.38-152.04,68.28-216.12,34.13-66.47,77.55-120.8,129.07-161.5l3.02-2.39,2.31,3.08c12.7,16.97,27.93,32.72,45.28,46.82l2.26,1.84-1.22,2.65c-13.23,28.58-12.09,62.7,3.04,91.28,11.41,21.45,31.07,36.93,55.35,43.58,24.28,6.66,50.94,3.93,75.06-7.67,22.99-11.49,39.85-31.38,47.43-55.96,7.79-25.24,4.74-52.29-8.58-76.16-18.6-33.75-56.56-52.65-96.73-48.16l-2.81.31-1.08-2.61c-7.52-18.22-13.02-36.7-16.35-54.95l-.54-2.99,2.82-1.15c67.35-27.53,141.38-41.87,220.03-42.6,71.81-.67,144.22,10.45,209.34,32.16l3.36,1.12-.93,3.42c-46.78,171.85-152.4,312.72-282.55,376.82Z"></path></g><path fill="#00be5a" d="M3077.32,374.55c-18.48-18.48-42.48-28.65-67.6-28.65s-49.12,10.18-67.6,28.65c-18.48,18.48-28.65,42.48-28.65,67.6s10.18,49.12,28.65,67.6c18.48,18.48,42.48,28.65,67.6,28.65s49.12-10.18,67.6-28.65c18.48-18.48,28.65-42.48,28.65-67.6s-10.18-49.12-28.65-67.6Z"></path><rect fill="#00be5a" x="2953.47" y="579.9" width="113.5" height="247.5" rx="4.25" ry="4.25"></rect><path fill="#00be5a" d="M1735.72,725.9h-47c-20.3,0-34.39-11.66-38.67-31.98h0s-45-218.01-45-218.01c-6.22-31.08-20.01-56.59-39.91-73.8-19.82-17.15-45.9-26.21-75.42-26.21h-211c-2.94,0-4.25,1.31-4.25,4.25v93c0,2.94,1.31,4.25,4.25,4.25h163c30.25,0,51.27,17.12,57.67,46.96l47.03,232.16c3.79,22.27,14.59,39.83,32.09,52.19,17.31,12.23,40.9,18.69,68.21,18.69h89c2.94,0,4.25-1.31,4.25-4.25v-93c0-2.94-1.31-4.25-4.25-4.25Z"></path><path fill="#00be5a" d="M1333.72,596.9c-30.87,0-60.39,12.44-83.11,35.03-22.33,22.21-35.14,52.18-35.14,82.22,0,64.1,54.15,118.25,118.25,118.25,30.04,0,60.01-12.81,82.22-35.14,22.59-22.72,35.03-52.23,35.03-83.11s-12.77-59.96-35.03-82.22-52.23-35.03-82.22-35.03Z"></path><path fill="#00be5a" d="M2870.72,375.9h-223c-42.39,0-75.69,16.73-91.37,45.91-7.49,13.95-10.56,30.31-8.88,47.31,1.79,18.09,8.64,36.25,20.37,53.95l101,153c6.42,9.27,9.92,24.52,4.12,35.59-3.4,6.49-11.41,14.22-30.25,14.22h-171c-2.94,0-4.25,1.31-4.25,4.25v93c0,2.94,1.31,4.25,4.25,4.25h245c41.3,0,74.3-16.94,90.54-46.47,15.65-28.45,12.84-63.36-7.71-95.78l-103.99-161.98c-10.33-16.53-8.57-27.09-5.27-33.04,3.22-5.81,10.94-12.74,29.42-12.74h152c2.94,0,4.25-1.31,4.25-4.25l-1-93c0-2.94-1.31-4.25-4.25-4.25Z"></path><path fill="#00be5a" d="M2439.32,374.55c-18.48-18.48-42.48-28.65-67.6-28.65s-49.12,10.18-67.6,28.65c-18.48,18.48-28.65,42.48-28.65,67.6s10.18,49.12,28.65,67.6c18.48,18.48,42.48,28.65,67.6,28.65s49.12-10.18,67.6-28.65c18.48-18.48,28.65-42.48,28.65-67.6s-10.18-49.12-28.65-67.6Z"></path><rect fill="#00be5a" x="2315.47" y="579.9" width="113.5" height="247.5" rx="4.25" ry="4.25"></rect><path fill="#00be5a" d="M2272.72,725.9h-157c-14.53,0-24.43-4.36-29.42-12.96-6.19-10.66-2.87-26.09,3.16-36.65l88-153.01c21.58-37.27,24.63-76.57,8.17-105.12-15.71-27.25-46.93-42.26-87.92-42.26h-315c-2.94,0-4.25,1.31-4.25,4.25v443c0,2.94,1.31,4.25,4.25,4.25h105c2.94,0,4.25-1.31,4.25-4.25v-335c0-6.63,4.12-10.75,10.75-10.75h127c17.97,0,25.58,6.68,28.8,12.28,3.37,5.87,5.32,16.42-4.56,33.36l-91.98,161.96c-19.58,34.87-21.37,71.03-4.88,99.2,16.07,27.46,48.01,43.2,87.62,43.2h228c2.94,0,4.25-1.31,4.25-4.25v-93c0-2.94-1.31-4.25-4.25-4.25Z"></path></svg></a><nav class="tabs" aria-label="Main"><a href="/features.html">Features</a><a href="/case-studies.html">Case studies</a><a href="/pricing.html">Pricing</a><a href="/changelog.html">Changelog</a></nav><a class="btn" href="#join">Join waitlist</a></header>
-<main>
-<section class="hero" id="top">
-<div class="hero-in">
-<h1>Your film is not a spreadsheet.</h1>
-<p>Yet most animation productions run on Sheets, Drive and WhatsApp. We're building something better.</p>
-<a class="btn go" href="#join">Join waitlist</a>
-<div class="vid"><video src="home/demo.mp4" poster="home/demo.jpg" preload="none" playsinline aria-label="Arisi demo"></video><button type="button" aria-label="Play the Arisi demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19 12z"/></svg></button></div>
+<section class="row three"><div class="txt">
+<h2>We do three things</h2>
+<p>Films, graphic novels and children's books. Films get scenes and shots. Graphic novels get chapters and pages. Children's books get covers and spreads.</p></div>
+<div class="trio">
+<figure class="f2"><div class="comic" role="img" aria-label="A comic page of a girl folding a paper boat"><span style="background-image:url(home/art/s1.jpg)"></span><span style="background-image:url(home/art/s2.jpg)"></span><span style="background-image:url(home/art/s4.jpg)"></span><span style="background-image:url(home/art/boat.jpg);background-position:50% 62%"></span></div><figcaption>Graphic novels</figcaption></figure>
+<figure class="f1"><div><img src="home/art/film.jpg" alt="A film frame of a girl in a yellow raincoat running past lit houses"></div><figcaption>Films</figcaption></figure>
+<figure class="f3"><div class="pbook" role="img" aria-label="A picture book page of paper boats on a canal"><p>By evening, the whole street had made boats.</p></div><figcaption>Children's books</figcaption></figure>
 </div></section>
 
-<section class="mess" id="problems"><canvas class="notes" aria-hidden="true"></canvas>
-<div class="mess-in"><div class="txt">
-<h2>Spreadsheets were made for numbers. Not for films.</h2>
-<p>Every production manager has opened this file. Most of them have built it.</p>
+<div class="rows">
+<section class="row"><div class="vid scene" data-scene="drop" role="img" aria-label="Storyboards dragged from a folder onto the sheet become shots"></div><div class="txt"><h2>Project managers</h2><p>Drag your storyboards in and drop them on the sheet. Each one becomes a shot.</p></div></section>
+<section class="row r"><div class="txt"><h2>Project managers</h2><p>Add a department and it runs across every shot.</p></div><div class="vid scene" data-scene="dept" role="img" aria-label="Adding a Background department to the sheet"></div></section>
+<section class="row"><div class="vid scene" data-scene="shuffle" role="img" aria-label="Dragging a shot to a new place in the scene"></div><div class="txt"><h2>Project managers</h2><p>The story changed again. Pick up a shot, put it where it belongs, and its work moves with it.</p></div></section>
+<section class="row r"><div class="txt"><h2>Directors</h2><p>Give feedback on timing. Play it drawing by drawing, draw over the frame, and hold a pose for longer.</p></div><div class="vid"><video src="home/clips/timing.mp4" poster="home/clips/timing.jpg" muted loop playsinline preload="metadata" aria-label="Reviewing animation: a drawn note, a comment and a retimed drawing"></video></div></section>
+<section class="row"><div class="vid"><video src="home/clips/painting.mp4" poster="home/clips/painting.jpg" muted loop playsinline preload="metadata" aria-label="Reviewing a background with brushes, layers and a sticky note"></video></div><div class="txt"><h2>Directors</h2><p>Give feedback on painting. Paint over the background with brushes and layers, and leave a note where it matters.</p></div></section>
+<section class="row r"><div class="txt"><h2>Artists</h2><p>See the feedback on the drawing itself. Download it and get back to work.</p></div><div class="vid scene" data-scene="artist" role="img" aria-label="An artist opens a comment on the drawing, then downloads the review"></div></section>
+<section class="row"><div class="vid"><video src="home/clips/progress.mp4" poster="home/clips/progress.jpg" muted loop playsinline preload="metadata" aria-label="Progress of a film against its plan, by department"></video></div><div class="txt big"><p>See the progress of your film, graphic novel or children's book.</p></div></section>
 </div>
-<div class="vid"><video src="home/problems.mp4" poster="home/problems.jpg" preload="none" playsinline aria-label="What running a film on spreadsheets looks like"></video><button type="button" aria-label="Play: running a film on spreadsheets"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19 12z"/></svg></button></div>
-</div></section>
-
-<section class="join" id="join">
-<div class="card">
-<h2>You do the genius. Leave the boring to us.</h2>
-<p>Join early access. We're letting studios in a few at a time.</p>
-<form><input id="email" type="email" required placeholder="you@studio.com" aria-label="Email" autocomplete="email"><button class="btn" type="submit">Join waitlist</button></form>
-<p class="joined" role="status" hidden>You're on the list. Palani will bring the news.</p>
-</div></section>
+<section class="more"><h2 class="txt">And much, much more!</h2></section>
+<section class="pile" id="pile"><canvas aria-hidden="true"></canvas><div class="txt"><p>For in-depth tutorials, walkthroughs and the latest updates, go to <a href="/features.html">Features</a> and <a href="/changelog.html">Changelog</a>. Also check out our <a href="https://www.instagram.com/arisiapp/">Instagram</a> and YouTube pages for more.</p></div></section>
 </main>
 <footer><div class="foot">
 <p class="co">Arisi is part of<br>ArisiFlow Technologies Private Limited<br>Bengaluru, Karnataka, India<span style="display:block;margin-top:12px;font-size:13px;color:#a8a295">© 2026 ArisiFlow Technologies Private Limited</span></p>
@@ -85,39 +115,6 @@ html[data-look=light]{color-scheme:light}html[data-look=dark]{color-scheme:dark}
 </div></footer>
 
 <script src="home/matter.min.js"></script>
+<script src="home/scenes.js"></script>
 <script src="home/site.js"></script>
-<script>
-
-{
-const G = '#00be5a', K = '#212124';
-stickyNotes(document.querySelector('.mess'), document.querySelector('.notes'), ['#f6e6bd', '#fbd3e2', '#c9efd9', '#c4e9ee']); // note-cream, note-pink, note-green, note-blue
-
-// The Arisi logo set in halftone
-const wd = document.querySelector('.word'), lm = new Image();
-function word() {
-  const W = Math.round(wd.clientWidth), H = Math.round(wd.clientHeight), d = 2, g = wd.getContext('2d'), m = document.createElement('canvas'); if (!W || !H) return;
-  wd.width = W * d; wd.height = H * d; g.scale(d, d); m.width = W; m.height = H;
-  const x = m.getContext('2d', { willReadFrequently: true }); x.drawImage(lm, 0, 0, W, H);
-  const D = x.getImageData(0, 0, W, H).data, c = Math.max(2.6, H / 52), h = c / 2; g.fillStyle = '#f9f4e5'; g.beginPath();
-  for (let j = 0, y = h / 2; y < H; j++, y += h) for (let i = j % 2 ? h : 0; i < W; i += c) if (D[(Math.floor(y) * W + Math.floor(i)) * 4 + 3] > 120) { const r = c * (.3 + .3 * (y / H)); g.moveTo(i + r, y); g.arc(i, y, r, 0, 7); }
-  g.fill();
-}
-lm.onload = () => new ResizeObserver(word).observe(wd);
-lm.src = 'home/logo_mask.png';
-
-// Horse as green halftone on black
-const hc = document.querySelector('.horse canvas'), hg = hc.getContext('2d'), nums = document.querySelector('.horse div'), im = new Image();
-nums.innerHTML = Array.from({ length: 11 }, (_, i) => `<span>${i + 1}</span>`).join('');
-im.onload = () => {
-  const c = document.createElement('canvas'); c.width = 284 * 11; c.height = 183; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0);
-  hc.width = 284 * 3; hc.height = 183 * 3; hg.scale(3, 3);
-  horse(hc, i => {
-    const D = x.getImageData(i * 284, 0, 284, 183).data; hg.fillStyle = K; hg.fillRect(0, 0, 284, 183);
-    for (const pass of [0, 1]) { hg.fillStyle = pass ? G : '#3a3a3c'; hg.beginPath(); for (let j = 0, y = 1; y < 183; j++, y += 1.7) for (let a = j % 2 ? 1.7 : 0; a < 284; a += 3.4) { const v = D[(Math.floor(y) * 284 + Math.floor(a)) * 4] > 110; if (v == pass) { const r = pass ? 1.35 : .55; hg.moveTo(a + r, y); hg.arc(a, y, r, 0, 7); } } hg.fill(); }
-    [...nums.children].forEach((s, k) => s.innerHTML = k === i ? `<b>${k + 1}</b>` : k + 1);
-  });
-};
-im.src = 'home/horse.png';
-}
-</script>
 </body></html>
