@@ -53,7 +53,7 @@ const MAN = `<svg class="turn" viewBox="0 0 132 100" fill="#0b0b0b" stroke="#f9f
 // Lengths in px, speeds in px a step (60 a second), heights measured up from the ground.
 const rnd = (a, b) => a + Math.random() * (b - a);
 const DOME = [138, 128], EDGE = 18; // the invisible dome around the man, from Jaikar's drawing: half its width, and its height, one and a half times his own. Nothing may rest inside; EDGE keeps the whole note out, not just its middle
-const REACH = 130, fade = d => 1 / (1 + (d / REACH) ** 2); // inverse square: full at the nozzle, half at REACH, and from there twice as far is a quarter of the push
+const REACH = 98, fade = d => 1 / (1 + (d / REACH) ** 2); // inverse square: full at the nozzle, half at REACH, and from there twice as far is a quarter of the push
 function makeWind(STRENGTH) {
   const w = { power: 0, x: 0, face: 1, aim: 12, t: 0, swirls: [], next: 0, n: [0, 0], d: [1, 0] };
   const jet = (x, y, ny, dy) => { // one cone; ny, dy: height of the mouth and its slope
@@ -140,7 +140,7 @@ function rain() {
   function carry(b) {
     const k = b.note, a = wind.at(b.position.x, up(b)), hit = wind.power > .1 && wind.dome(b.position.x, up(b)); let vx = b.velocity.x, vy = -b.velocity.y;
     if (hit && k.gust < 5) { // touched the dome: one soft blast of its own, out and away, that carries it well clear
-      k.side = hit[0]; k.gust = rnd(7.5, 12); k.rise = rnd(.3, .62); vx = k.side * (5 + 5 * hit[1]); vy = Math.max(vy, 0) * .3 + (5 + 5 * hit[1]) * k.rise;
+      k.side = hit[0]; k.gust = rnd(6, 9.5); k.rise = rnd(.3, .62); vx = k.side * (4 + 4 * hit[1]); vy = Math.max(vy, 0) * .3 + (4 + 4 * hit[1]) * k.rise;
     }
     if (k.gust > .6) { a[0] += k.side * k.gust; a[1] += k.gust * k.rise * .55; k.gust *= .972; }
     const p = paper(k, a, [vx, vy], -b.angle, -b.angularVelocity);
