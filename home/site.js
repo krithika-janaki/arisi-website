@@ -48,14 +48,14 @@ const MAN = `<svg class="turn" viewBox="0 0 132 100" fill="#0b0b0b" stroke="#f9f
 <circle cx="41" cy="18" r="8.5"/><path d="M32 16q0-10 9-10 8 0 9 8l9 2q0 2-3 2z" fill="#00be5a"/><circle cx="39.500" cy="20.500" r="3.200" fill="#f9f4e5"/>
 <g class="air" fill="none" stroke-width="1.9"><path d="M96 77q9 1 15-4t3-9-6 2"/><path d="M95 83q12 4 24-1"/><path d="M92 88q8 5 17 4t4 5"/></g></svg>`;
 
-// Post-its fall from the top of the page, behind the words and pictures, and collect above the footer. In the last 100px above it, the pointer becomes a man with a leaf blower.
+// Post-its fall from the top of the page, behind the words and pictures, and collect above the footer. In the last 160px above it, the pointer becomes a man with a leaf blower.
 function rain() {
   const { Engine, Bodies, Body, Composite, Sleeping } = Matter, main = document.querySelector('main'), pile = document.querySelector('.pile');
   const sky = document.createElement('canvas'); sky.className = 'sky'; sky.setAttribute('aria-hidden', 'true'); main.prepend(sky);
   const heap = pile.querySelector('canvas'), gs = sky.getContext('2d'), gh = heap.getContext('2d');
   const engine = Engine.create({ gravity: { y: .45 }, positionIterations: 8, enableSleeping: true });
   let W = 0, H = 0, top = 0, vw = 0, vh = 0, walls = [], notes = [], words = [], n = 0, last = 0, due = 0, acc = 0, time = 0;
-  const air = { x: 0, face: 1, on: false }, BAND = 100, WALL = 2, FLOOR = 4;               // the man: where he stands, which way he faces
+  const air = { x: 0, face: 1, on: false }, BAND = 160, WALL = 2, FLOOR = 4;               // the man: where he stands, which way he faces
   const size = () => Math.max(28, Math.min(45, W * .03));                             // 60% of the first version
   const most = () => Math.min(140, Math.round(W * Math.min(170, (H - top) * .26) / size() ** 2));
   const every = () => Math.max(1000, 1500000 / W);                                     // a new note at the top, in ms
