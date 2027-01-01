@@ -91,7 +91,7 @@ function rain() {
     b.note = { img: paint(s, c, t), f: 1, p: Math.random() * 6.3, up: .3 + Math.random() * .7, air: b.frictionAir, fly: null, rest: 0 }; notes.push(b); Composite.add(engine.world, b);
   }
   // Picks up the notes in front of him, a few at a time, and sends each along its path
-  const TALL = 85, POWER = 1.3; // the man, in px. POWER: speed, reach and how many notes he picks up at once
+  const TALL = 85, POWER = 1.69; // the man, in px. POWER: speed, reach and how many notes he picks up at once
   function blow() {
     const R = Math.max(130, Math.min(210, W * .16)) * POWER;
     for (const b of notes) {
