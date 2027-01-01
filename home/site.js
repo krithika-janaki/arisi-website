@@ -64,14 +64,14 @@ const FLY = {
   straight: trace([[0, .6], [.4, .7], [.92, .75], [1.37, .66], [1.68, .5], [1.82, .31], [1.69, .11], [1.5, .24], [1.55, .4], [1.68, .51], [1.87, .56], [2.15, .48], [2.29, .31], [2.27, .17], [2.2, .17], [2.2, .27], [2.31, .31], [2.46, .25], [2.62, .11], [2.72, 0]])
 };
 
-// Post-its fall from the top of the page, behind the words and pictures, and collect above the footer. In the last 240px above it, the pointer becomes a man with a leaf blower.
+// Post-its fall from the top of the page, behind the words and pictures, and collect above the footer. In the last 360px above it, the pointer becomes a man with a leaf blower.
 function rain() {
   const { Engine, Bodies, Body, Composite, Sleeping } = Matter, main = document.querySelector('main'), pile = document.querySelector('.pile');
   const sky = document.createElement('canvas'); sky.className = 'sky'; sky.setAttribute('aria-hidden', 'true'); main.prepend(sky);
   const heap = pile.querySelector('canvas'), gs = sky.getContext('2d'), gh = heap.getContext('2d');
   const engine = Engine.create({ gravity: { y: .45 }, positionIterations: 8, enableSleeping: true });
   let W = 0, H = 0, top = 0, vw = 0, vh = 0, walls = [], notes = [], words = [], n = 0, last = 0, due = 0, acc = 0, time = 0;
-  const air = { x: 0, face: 1, tilt: 0, on: false }, BAND = 240, WALL = 2, FLOOR = 4;               // the man: where he stands, which way he faces
+  const air = { x: 0, face: 1, tilt: 0, on: false }, BAND = 360, WALL = 2, FLOOR = 4;               // the man: where he stands, which way he faces
   const size = () => Math.max(28, Math.min(45, W * .03));                             // 60% of the first version
   const most = () => Math.min(140, Math.round(W * Math.min(170, (H - top) * .26) / size() ** 2));
   const every = () => Math.max(1000, 1500000 / W);                                     // a new note at the top, in ms
@@ -155,9 +155,9 @@ function rain() {
   const turn = man.querySelector('.turn'), gun = man.querySelector('.gun'), legs = man.querySelectorAll('.leg'); let px = null, walked = 0, rest = 0;
   const off = () => { air.on = false; px = null; man.classList.remove('on'); pile.style.cursor = ''; };
   const move = e => {
-    const m = main.getBoundingClientRect(), y = m.bottom - e.clientY; if (y < 0 || y > BAND) return off();
+    const m = main.getBoundingClientRect(), y = m.bottom - e.clientY; if (y < 0 || y > BAND || e.target.closest('.txt')) return off(); // the links keep a normal pointer
     air.x = e.clientX - m.left; air.on = true; man.classList.add('on'); pile.style.cursor = 'none'; man.style.transform = `translateX(${air.x}px)`;
-    air.tilt = Math.max(0, Math.min(1, (y - 45) / 160)); gun.style.transform = `rotate(${6 - 54 * air.tilt}deg)`; // mouse low: to the ground. Higher: straight, then up
+    air.tilt = Math.max(0, Math.min(1, (y - 65) / 245)); gun.style.transform = `rotate(${6 - 54 * air.tilt}deg)`; // mouse low: to the ground. Higher: straight, then up
     if (px === null) { px = e.clientX; return; }
     const d = e.clientX - px; if (Math.abs(d) < 3) return; // a shaky hand doesn't spin him round
     px = e.clientX; air.face = Math.sign(d); turn.style.transform = `scaleX(${air.face})`;
