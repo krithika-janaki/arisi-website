@@ -74,17 +74,16 @@ function rain() {
     const b = Bodies.rectangle(s + Math.random() * (W - 2 * s), y, s * .98, s * .98, { angle: Math.random() * 1.4 - .7, friction: .6, frictionStatic: .8, frictionAir: .034 + Math.random() * .016, restitution: 0, density: .0008, chamfer: { radius: 1.5 }, sleepThreshold: 45 });
     b.note = { img: paint(s, c, t), f: 1, p: Math.random() * 6.3, up: .3 + Math.random() * .7, air: b.frictionAir, blown: false }; notes.push(b); Composite.add(engine.world, b);
   }
-  // He lifts the notes in front of him. They float up, flutter and drift off the side he faces
+  // He lifts the notes in front of him. Each slides out, curls up, comes back over his head and drifts off the screen behind him
   function blow() {
     const R = Math.max(130, Math.min(210, W * .16));
     for (const b of notes) {
       const ahead = (b.position.x - air.x) * air.face, up = H - b.position.y; if (up > 190 || ahead < -60 || ahead > R * 1.3) continue;
       if (b.isSleeping) Sleeping.set(b, false); if (ahead < 0 || ahead > R) continue;
-      const near = 1 - ahead / R, vx = air.face * (3.2 + 4 * near) * (.7 + .5 * b.note.up), low = b.position.y > H - 70 && b.velocity.y > -.6;
-      if (Math.random() > .05 + .16 * near && !b.note.blown) continue;                     // a few at a time, not all at once
-      if (!b.note.blown || low) { Body.setVelocity(b, { x: b.velocity.x, y: -(2.6 + 3.6 * b.note.up) * (.75 + .35 * near) }); Body.setAngularVelocity(b, air.face * (.015 + .05 * Math.random())); }
-      b.note.blown = true; b.frictionAir = .009; b.friction = b.frictionStatic = .02; b.collisionFilter.mask = FLOOR; // passes over the rest of the heap
-      Body.setVelocity(b, { x: b.velocity.x + (vx - b.velocity.x) * .1, y: b.velocity.y });
+      if (b.note.blown || Math.random() > .05 + .16 * (1 - ahead / R)) continue;            // a few at a time, not all at once
+      b.note.blown = true; b.note.face = air.face; b.note.t = 0; b.note.pace = 4 + 1.4 * b.note.up; b.note.slide = 8 + Math.random() * 14; b.note.curl = 62 + 105 * b.note.up; // curl: radius in px
+      b.frictionAir = 0; b.friction = b.frictionStatic = 0; b.collisionFilter.mask = FLOOR; // passes over the rest of the heap
+      Body.setAngularVelocity(b, air.face * (.02 + .03 * Math.random()));
     }
   }
   function step() {
@@ -93,10 +92,11 @@ function rain() {
     for (let i = notes.length; i--;) {
       const b = notes[i]; if (!b.note.blown) continue;
       if (b.position.x < -60 || b.position.x > W + 60) { Composite.remove(engine.world, b); notes.splice(i, 1); }
-      else if (b.position.y < H - 40) { // light as paper while it is in the air
-        b.force.y -= b.mass * .00045 * .68; b.force.x += Math.sin(time / 260 + b.note.p) * b.mass * .00006; b.torque += Math.sin(time / 330 + b.note.p * 2) * b.inertia * .000004;
+      else {
+        const k = b.note, turned = Math.min(Math.PI * .97, Math.max(0, ++k.t - k.slide) * k.pace / k.curl), sway = Math.sin(time / 300 + k.p) * .7; // 0 = away from him, PI = back over him
+        const vx = k.face * k.pace * Math.cos(turned), vy = -k.pace * Math.sin(turned) + (k.t > k.slide ? sway : 0);
+        Body.setVelocity(b, { x: b.velocity.x + (vx - b.velocity.x) * .16, y: b.velocity.y + (vy - b.velocity.y) * .16 }); b.force.y -= b.mass * .00045; b.torque += Math.sin(time / 330 + k.p * 2) * b.inertia * .000003;
       }
-      else if (b.speed < .3) { b.note.blown = false; b.frictionAir = b.note.air; b.friction = .6; b.frictionStatic = .8; b.collisionFilter.mask = -1; } // ran out of wind: part of the heap again
     }
     for (const b of notes) if (!b.isSleeping && b.position.y < H - 260) { b.force.x += Math.sin(time / 900 + b.note.p) * b.mass * .00007; b.torque += Math.sin(time / 700 + b.note.p * 2) * b.inertia * .0000022; } // drift like paper
     Engine.update(engine, 16.6);
