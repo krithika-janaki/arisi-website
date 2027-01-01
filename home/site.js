@@ -37,15 +37,15 @@ const D = Math.min(2, devicePixelRatio || 1);
   }
 
 
-// The man with the leaf blower. Sclera White outline; cap and jumper Paddy Green; blower and tank Sclera White.
+// The man with the leaf blower. Sclera White outline; cap and jumper Paddy Green; tank Sclera White; blower dark grey, held at his side.
 const MAN = `<svg class="turn" viewBox="0 0 132 100" fill="#0b0b0b" stroke="#f9f4e5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
 <path class="leg" d="M36 58 34 93h13q0-4-5-5l4-30z"/><path class="leg" d="M36 58 34 93h13q0-4-5-5l4-30z"/>
-<rect x="13" y="27" width="17" height="27" rx="5" fill="#f9f4e5"/><path d="M18 34h7M18 39h7M13 47h17" stroke="#0b0b0b" stroke-width="1.8"/>
 <path d="M31 61q-2-18 0-28 9-8 16 0 3 12 1 28z" fill="#00be5a"/>
-<path d="M22 54q3 15 24 7" fill="none" stroke-width="6.5"/><path d="M24 57q5 8 17 5" fill="none" stroke="#0b0b0b" stroke-width="1.6" stroke-dasharray="1.5 4"/>
-<g class="gun"><path d="m45 53 8-6 15 9 25 20-5 8-29-15z" fill="#f9f4e5"/><path d="m64 54-6 13M86 71l-5 8" stroke="#0b0b0b" stroke-width="1.8"/>
-<g class="air" fill="none" stroke-width="1.9"><path d="M96 77q9 1 15-4t3-9-6 2"/><path d="M95 83q12 4 24-1"/><path d="M92 88q8 5 17 4t4 5"/></g></g>
-<path d="M39 37q3 13 17 13" fill="none" stroke-width="11"/><path d="M39 37q3 13 15 13" fill="none" stroke="#00be5a" stroke-width="6.8"/><circle cx="58" cy="50" r="3.6"/>
+<g class="gun"><path d="M42 52H82L104 49V69L82 63H42z" fill="#3d3d42"/><path d="M82 52v11" stroke-width="1.8"/>
+<path d="M50 52V43.500H66V52" fill="none" stroke-width="6"/><path d="M50 53V43.500H66V53" fill="none" stroke="#3d3d42" stroke-width="2.200"/></g>
+<path d="M19 50Q19 58 29 57.500H46" fill="none" stroke-width="15" stroke-linecap="butt"/><path d="M19 50Q19 58 29 57.500H46" fill="none" stroke="#3d3d42" stroke-width="10.600" stroke-linecap="butt"/><path d="M19 50Q19 58 29 57.500H46" fill="none" stroke-width="10.600" stroke-linecap="butt" stroke-dasharray="1.500 3.300"/>
+<rect x="13" y="27" width="17" height="27" rx="5" fill="#f9f4e5"/><path d="M18 34h7M18 39h7M13 47h17" stroke="#0b0b0b" stroke-width="1.8"/>
+<path d="M39 36Q41 46 55 43" fill="none" stroke-width="11"/><path d="M39 36Q41 46 53 43.400" fill="none" stroke="#00be5a" stroke-width="6.8"/><rect x="53.500" y="39.500" width="8" height="8" rx="3.200"/>
 <circle cx="41" cy="18" r="8.5"/><path d="M32 16q0-10 9-10 8 0 9 8l9 2q0 2-3 2z" fill="#00be5a"/><circle cx="39.500" cy="20.500" r="3.200" fill="#f9f4e5"/></svg>`;
 
 // The air. A cone of wind from the nozzle, strongest at the mouth; it spreads, weakens, and turns along the ground where it hits it.
@@ -177,7 +177,7 @@ function rain() {
   function tick(now) {
     acc += Math.min(50, now - last); last = now; while (acc >= 16.6) { step(); acc -= 16.6; }
     if (now > due) { due = now + every(); if (trim()) drop(); }
-    gun.style.transform = `rotate(${wind.aim - 30}deg)`; // the blower has weight: it follows the mouse, a little behind.
+    gun.style.transform = `rotate(${wind.aim}deg)`; // the blower has weight: it follows the mouse, a little behind.
     draw(); requestAnimationFrame(tick);
   }
   fit();
