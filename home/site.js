@@ -53,27 +53,33 @@ const MAN = `<svg class="turn" viewBox="0 0 132 100" fill="#0b0b0b" stroke="#f9f
 // Lengths in px, speeds in px a step (60 a second), heights measured up from the ground.
 const rnd = (a, b) => a + Math.random() * (b - a);
 function makeWind(STRENGTH) {
-  const w = { power: 0, x: 0, face: 1, tilt: 0, t: 0, swirls: [], next: 0, n: [0, 0], d: [1, 0] };
+  const w = { power: 0, x: 0, face: 1, aim: 36, t: 0, swirls: [], next: 0, n: [0, 0], d: [1, 0] };
   const jet = (x, y, ny, dy) => { // one cone; ny, dy: height of the mouth and its slope
     const px = (x - w.n[0]) * w.face, py = y - ny, along = px * w.d[0] + py * dy; if (along < 0) return 0;
     const off = (py * w.d[0] - px * dy) / (15 + along * .3); return Math.exp(-off * off) / (1 + along / 165);
   };
-  w.step = (on, x, face, tilt) => {
+  w.step = (on, x, face, aim) => { // aim, in degrees, all the way round him: 90 at his feet, 0 straight ahead, -90 straight up, -180 behind him, -270 his feet again
     w.t++; w.power += ((on ? 1 : 0) - w.power) * (on ? .035 : .06); // the motor takes a moment
-    if (on) { if (face !== w.face) w.power *= .5; w.x = x; w.face = face; w.tilt = tilt; }
-    const down = (36 - 66 * w.tilt + Math.sin(w.t / 23) * 2.5 + Math.sin(w.t / 9.1) * 1.5) * Math.PI / 180;
-    w.d = [Math.cos(down), -Math.sin(down)]; w.n = [w.x + w.face * (9 + 45 * w.d[0]), 42 + 45 * w.d[1]];
+    if (on) { if (face !== w.face) w.power *= .5; w.x = x; w.face = face; w.aim += (aim - w.aim) * .14; }
+    const down = (w.aim + Math.sin(w.t / 23) * 2.5 + Math.sin(w.t / 9.1) * 1.5) * Math.PI / 180;
+    w.d = [Math.cos(down), -Math.sin(down)]; w.n = [w.x + w.face * (9 + 45 * w.d[0]), Math.max(7, 42 + 45 * w.d[1])];
     w.gust = w.power * STRENGTH * (1 + .14 * Math.sin(w.t / 17) + .1 * Math.sin(w.t / 6.3 + 2));
     if (w.power > .35 && w.t > w.next) {
-      w.next = w.t + rnd(13, 30); const R = rnd(32, 74), far = rnd(50, 150), under = w.tilt > .45 && Math.random() < .5; // rolls off the top of the wind, or from under it when he aims high
-      const mid = w.n[1] + far * w.d[1];
-      w.swirls.push({ x: w.n[0] + w.face * far * w.d[0], y: under ? Math.max(R * .8, mid - R * .6) : Math.max(R * .9, mid + R * .55), R, s: w.power * STRENGTH * rnd(.42, .68) * (under ? -1 : 1) * w.face, vx: w.face * w.power * STRENGTH * rnd(.26, .42), vy: rnd(0, .45) + (under ? 0 : w.tilt * .5), keep: rnd(.983, .991) });
+      w.next = w.t + rnd(13, 30); const R = rnd(32, 74), far = rnd(50, 150), pace = w.power * STRENGTH * rnd(.26, .42), turn = w.power * STRENGTH * rnd(.42, .68);
+      const dip = -Math.asin(w.d[1]) * 180 / Math.PI; // how far the wind points below level
+      if (dip > 60) { const side = Math.random() < .5 ? -1 : 1; w.swirls.push({ x: w.n[0] + side * far * .7, y: R * .9, R, s: turn * side, vx: side * pace * .8, vy: rnd(0, .4), keep: rnd(.983, .991) }); } // at his feet: out both ways along the ground
+      else { // off the top of the wind, or from under it when he aims high
+        const side = dip < 12 ? (Math.random() < .5 ? -1 : 1) : Math.sign(w.d[0]), cx = w.d[0], cy = w.d[1];
+        w.swirls.push({ x: w.n[0] + w.face * (far * cx - side * cy * R * .6), y: Math.max(R * .85, w.n[1] + far * cy + side * cx * R * .6), R, s: turn * side * w.face, vx: w.face * pace * cx, vy: pace * Math.max(0, cy) + rnd(0, dip > 12 ? .45 : .3), keep: rnd(.983, .991) });
+      }
     }
     for (let i = w.swirls.length; i--;) { const v = w.swirls[i]; v.x += v.vx; v.y = Math.max(v.R * .7, v.y + v.vy); v.vx *= .991; v.vy *= .985; v.s *= v.keep; v.R *= 1.0015; if (Math.abs(v.s) < .5) w.swirls.splice(i, 1); }
   };
   w.at = (x, y) => { // the wind at a point: [sideways, up]
     let vx = 0, vy = 0;
     if (w.gust > .05) { const a = jet(x, y, w.n[1], w.d[1]) * w.gust, b = jet(x, y, -w.n[1], -w.d[1]) * w.gust; vx += (a + b) * w.d[0] * w.face; vy += (a - b) * w.d[1]; } // b: the same wind, turned back up by the ground
+    const steep = w.gust > .05 ? Math.max(0, -w.d[1] - .7) / .3 : 0; // blowing down at his feet: the wind splashes out both ways and throws things up
+    if (steep) { const dx = x - w.n[0], far = Math.abs(dx), low = Math.exp(-y * y / 2600), g = w.gust * steep * .85 / (1 + far / 130); vx += Math.sign(dx) * g * low * Math.min(1, far / 22); vy += g * .34 * Math.exp(-Math.pow((far - 70) / 60, 2)) * Math.exp(-y / 130); }
     for (const v of w.swirls) { const dx = x - v.x, dy = y - v.y, q = (dx * dx + dy * dy) / (v.R * v.R); if (q > 7) continue; const k = v.s / v.R * Math.exp(.5 - q / 2); vx -= dy * k; vy += dx * k; }
     const busy = Math.min(3, Math.hypot(vx, vy) * .22); // fine turbulence, only where the air is moving
     if (busy > .02) { const t = w.t / 40; vx += busy * Math.cos(y / 31 + t) * Math.sin(x / 47 - t * .7); vy -= busy * Math.sin(y / 31 + t) * Math.cos(x / 47 - t * .7) * .7; }
@@ -96,7 +102,7 @@ function rain() {
   const heap = pile.querySelector('canvas'), gs = sky.getContext('2d'), gh = heap.getContext('2d');
   const engine = Engine.create({ gravity: { y: .45 }, positionIterations: 8, enableSleeping: true });
   let W = 0, H = 0, top = 0, vw = 0, vh = 0, walls = [], notes = [], words = [], n = 0, last = 0, due = 0, acc = 0, time = 0;
-  const air = { x: 0, face: 1, tilt: 0, on: false }, BAND = 360, WALL = 2, FLOOR = 4;               // the man: where he stands, which way he faces
+  const air = { x: 0, face: 1, aim: 36, on: false }, BAND = 360, WALL = 2, FLOOR = 4;               // the man: where he stands, which way he faces
   const size = () => Math.max(28, Math.min(45, W * .03));                             // 60% of the first version
   const most = () => Math.min(140, Math.round(W * Math.min(170, (H - top) * .26) / size() ** 2));
   const every = () => Math.max(1000, 1500000 / W);                                     // a new note at the top, in ms
@@ -121,7 +127,7 @@ function rain() {
   function lift() {
     if (wind.power < .05 && !wind.swirls.length) return;
     for (const b of notes) {
-      const k = b.note; if (k.air || up(b) > 260) continue;
+      const k = b.note; if (k.air || up(b) > 480) continue;
       const a = wind.at(b.position.x, up(b)), f = Math.hypot(a[0], a[1]); if (f < 2.2) continue;
       let over = 0; for (const o of notes) if (o !== b && !o.note.air && Math.abs(o.position.x - b.position.x) < 30 && o.position.y < b.position.y - 14 && o.position.y > b.position.y - 90) over++;
       if (f * k.light < 2.6 + over * 2.3 || Math.random() > .22) continue;
@@ -137,7 +143,7 @@ function rain() {
   }
   function step() {
     time += 16.6;
-    wind.step(air.on, air.x, air.face, air.tilt); lift();
+    wind.step(air.on, air.x, air.face, air.aim); lift();
     for (let i = notes.length; i--;) {
       const b = notes[i]; if (b.position.x < -50 || b.position.x > W + 50) { Composite.remove(engine.world, b); notes.splice(i, 1); } else if (b.note.air) carry(b);
     }
@@ -179,10 +185,12 @@ function rain() {
   const man = document.createElement('div'); man.className = 'man'; man.setAttribute('aria-hidden', 'true'); man.innerHTML = MAN; pile.append(man);
   const turn = man.querySelector('.turn'), gun = man.querySelector('.gun'), legs = man.querySelectorAll('.leg'); let px = null, walked = 0, rest = 0;
   const off = () => { air.on = false; px = null; man.classList.remove('on'); pile.style.cursor = ''; };
+  const AIM = [[0, 90], [24, 40], [58, 0], [105, -45], [165, -90], [215, -135], [260, -180], [305, -222], [350, -270]]; // mouse height above the footer, and where the blower points: a full circle, from his feet, ahead, up, over his shoulder, behind him and down again
   const move = e => {
     const m = main.getBoundingClientRect(), y = m.bottom - e.clientY; if (y < 0 || y > BAND || e.target.closest('.txt')) return off(); // the links keep a normal pointer
     air.x = e.clientX - m.left; air.on = true; man.classList.add('on'); pile.style.cursor = 'none'; man.style.transform = `translateX(${air.x}px)`;
-    air.tilt = Math.max(0, Math.min(1, y / 105)); gun.style.transform = `rotate(${6 - 66 * air.tilt}deg)`; // mouse at the footer: down. At his waist: straight. At his head or higher: up
+const at = AIM.findIndex(p => y <= p[0]), [y0, a0] = AIM[Math.max(0, at - 1)] , [y1, a1] = AIM[at < 0 ? AIM.length - 1 : Math.max(1, at)]; air.aim = at < 0 ? -270 : a0 + (a1 - a0) * Math.max(0, Math.min(1, (y - y0) / (y1 - y0)));
+    gun.style.transform = `translateY(${-7 * Math.max(0, Math.sin(air.aim * Math.PI / 180) - .76) / .24}px) rotate(${air.aim - 30}deg)`; // he lifts it a little to blow at his own feet
     if (px === null) { px = e.clientX; return; }
     const d = e.clientX - px; if (Math.abs(d) < 3) return; // a shaky hand doesn't spin him round
     px = e.clientX; air.face = Math.sign(d); turn.style.transform = `scaleX(${air.face})`;
