@@ -52,14 +52,14 @@ const MAN = `<svg class="turn" viewBox="0 0 132 100" fill="#0b0b0b" stroke="#f9f
 // Its edges roll up into swirls that travel on and fade. Notes are never told where to go: they only feel this.
 // Lengths in px, speeds in px a step (60 a second), heights measured up from the ground.
 const rnd = (a, b) => a + Math.random() * (b - a);
-const DOME = 105; // nothing may rest within this distance of the man: an invisible dome that throws notes off
+const DOME = [138, 128], EDGE = 18; // the invisible dome around the man, from Jaikar's drawing: half its width, and its height, one and a half times his own. Nothing may rest inside; EDGE keeps the whole note out, not just its middle
 function makeWind(STRENGTH) {
   const w = { power: 0, x: 0, face: 1, aim: 30, t: 0, swirls: [], next: 0, n: [0, 0], d: [1, 0] };
   const jet = (x, y, ny, dy) => { // one cone; ny, dy: height of the mouth and its slope
     const px = (x - w.n[0]) * w.face, py = y - ny, along = px * w.d[0] + py * dy; if (along < 0) return 0;
     const off = (py * w.d[0] - px * dy) / (15 + along * .3); return Math.exp(-off * off) / (1 + along / 165);
   };
-  w.step = (on, x, face, aim) => { // aim, in degrees: 30 down at the lowest, 0 level, -90 straight up. Always on the side he faces
+  w.step = (on, x, face, aim) => { // aim, in degrees: 30 down at the lowest, 0 level, -45 up at the highest. Always on the side he faces
     w.t++; w.power += ((on ? 1 : 0) - w.power) * (on ? .035 : .06); // the motor takes a moment
     if (on) { if (face !== w.face) w.power *= .5; w.x = x; w.face = face; w.aim += (aim - w.aim) * .1; }
     const down = (w.aim + Math.sin(w.t / 23) * 2.5 + Math.sin(w.t / 9.1) * 1.5) * Math.PI / 180;
@@ -75,8 +75,8 @@ function makeWind(STRENGTH) {
     for (let i = w.swirls.length; i--;) { const v = w.swirls[i]; v.x += v.vx; v.y = Math.max(v.R * .7, v.y + v.vy); v.vx *= .991; v.vy *= .985; v.s *= v.keep; v.R *= 1.0015; if (Math.abs(v.s) < .5) w.swirls.splice(i, 1); }
   };
   w.dome = (x, y) => { // inside it: which way is out, up and away. Strongest next to him
-    const dx = x - w.x, dy = y - 24, far = Math.hypot(dx, dy); if (far > DOME) return null;
-    const sx = Math.abs(dx) > 4 ? dx / far : -w.face * .7, sy = Math.max(.35, dy / far + .45), n = Math.hypot(sx, sy), k = .45 + .55 * (1 - far / DOME); return [sx / n * k, sy / n * k];
+    const dx = x - w.x, far = Math.hypot(dx / (DOME[0] + EDGE), y / (DOME[1] + EDGE)); if (far > 1) return null;
+    const d = Math.hypot(dx, y) || 1, sx = Math.abs(dx) > 4 ? dx / d : -w.face * .7, sy = Math.max(.35, y / d + .3), n = Math.hypot(sx, sy), k = .45 + .55 * (1 - far); return [sx / n * k, sy / n * k];
   };
   w.at = (x, y) => { // the wind at a point: [sideways, up]
     let vx = 0, vy = 0;
@@ -191,11 +191,11 @@ function rain() {
   const man = document.createElement('div'); man.className = 'man'; man.setAttribute('aria-hidden', 'true'); man.innerHTML = MAN; pile.append(man);
   const turn = man.querySelector('.turn'), gun = man.querySelector('.gun'), legs = man.querySelectorAll('.leg'); let px = null, far = 0, walked = 0, rest = 0;
   const off = () => { air.on = false; px = null; man.classList.remove('on'); pile.style.cursor = ''; };
-  const AIM = [[0, 30], [42, 3], [68, -3], [140, -45], [220, -90]]; // mouse height above the footer, and where the blower points: 30 degrees down at the bottom, level at his waist (easy to hold), straight up at the top
+  const AIM = [[0, 30], [42, 3], [68, -3], [130, -45]]; // mouse height above the footer, and where the blower points: 30 degrees down at the bottom, level at his waist (easy to hold), 45 up at the top of the dome
   const move = e => {
     const m = main.getBoundingClientRect(), y = m.bottom - e.clientY; if (y < 0 || y > BAND || e.target.closest('.txt')) return off(); // the links keep a normal pointer
     air.x = e.clientX - m.left; air.on = true; man.classList.add('on'); pile.style.cursor = 'none'; man.style.transform = `translateX(${air.x}px)`;
-    const at = AIM.findIndex(p => y <= p[0]), [y0, a0] = AIM[Math.max(0, at - 1)] , [y1, a1] = AIM[at < 0 ? AIM.length - 1 : Math.max(1, at)]; air.aim = at < 0 ? -90 : a0 + (a1 - a0) * Math.max(0, Math.min(1, (y - y0) / (y1 - y0)));
+    const at = AIM.findIndex(p => y <= p[0]), [y0, a0] = AIM[Math.max(0, at - 1)] , [y1, a1] = AIM[at < 0 ? AIM.length - 1 : Math.max(1, at)]; air.aim = at < 0 ? -45 : a0 + (a1 - a0) * Math.max(0, Math.min(1, (y - y0) / (y1 - y0)));
     if (px === null) { px = far = e.clientX; return; }
     const d = e.clientX - px; px = e.clientX; if (!d) return;
     far = air.face > 0 ? Math.max(far, px) : Math.min(far, px); // he turns only when the mouse really heads the other way
