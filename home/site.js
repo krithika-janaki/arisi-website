@@ -37,14 +37,14 @@ const D = Math.min(2, devicePixelRatio || 1);
   }
 
 
-// Post-its fall from the top of the page, behind the words and pictures, and collect above the footer. The pointer sweeps them.
+// Post-its fall from the top of the page, behind the words and pictures, and collect above the footer. Down there the pointer is a leaf blower.
 function rain() {
   const { Engine, Bodies, Body, Composite, Sleeping } = Matter, main = document.querySelector('main'), pile = document.querySelector('.pile');
   const sky = document.createElement('canvas'); sky.className = 'sky'; sky.setAttribute('aria-hidden', 'true'); main.prepend(sky);
   const heap = pile.querySelector('canvas'), gs = sky.getContext('2d'), gh = heap.getContext('2d');
   const engine = Engine.create({ gravity: { y: .45 }, positionIterations: 8, enableSleeping: true });
   let W = 0, H = 0, top = 0, vw = 0, vh = 0, walls = [], notes = [], words = [], n = 0, last = 0, due = 0, acc = 0, time = 0;
-  const broom = Bodies.circle(-900, -900, 40, { isStatic: true, friction: .1 }), ptr = { x: 0, y: 0, live: false }; Composite.add(engine.world, broom);
+  const air = { x: 0, y: 0, vx: 0, gust: 0 }, WALL = 2, FLOOR = 4;                      // the blower: where it is, which way it moves, how hard it blows
   const size = () => Math.max(28, Math.min(45, W * .03));                             // 60% of the first version
   const most = () => Math.min(140, Math.round(W * Math.min(170, (H - top) * .26) / size() ** 2));
   const every = () => Math.max(1000, 1500000 / W);                                     // a new note at the top, in ms
@@ -54,22 +54,35 @@ function rain() {
     const h = H, r = main.getBoundingClientRect(), p = pile.getBoundingClientRect(); W = r.width; H = r.height; top = p.top - r.top; vw = document.documentElement.clientWidth; vh = innerHeight;
     sky.width = vw * D; sky.height = vh * D; heap.width = W * D; heap.height = (H - top) * D;
     Composite.remove(engine.world, walls);
-    walls = [Bodies.rectangle(W / 2, H + 60, W * 3, 120, { isStatic: true, friction: 1 }), Bodies.rectangle(-60, H / 2, 120, H * 2, { isStatic: true }), Bodies.rectangle(W + 60, H / 2, 120, H * 2, { isStatic: true })]; Composite.add(engine.world, walls);
+    walls = [Bodies.rectangle(W / 2, H + 60, W * 3, 120, { isStatic: true, friction: 1, collisionFilter: { category: FLOOR } }), Bodies.rectangle(-60, H / 2, 120, H * 2, { isStatic: true, collisionFilter: { category: WALL } }), Bodies.rectangle(W + 60, H / 2, 120, H * 2, { isStatic: true, collisionFilter: { category: WALL } })]; Composite.add(engine.world, walls);
     words = [...main.querySelectorAll('.txt')].map(t => { const g = document.createRange(); g.selectNodeContents(t); const q = g.getBoundingClientRect(); return [q.left - r.left - 26, q.right - r.left + 26, q.top - r.top - 24, q.bottom - r.top + 24]; });
-    if (h) for (const b of notes) { Sleeping.set(b, false); if (b.position.y > h - 300) Body.translate(b, { x: 0, y: H - h }); if (b.position.x > W - 20) Body.setPosition(b, { x: Math.random() * (W - 60) + 30, y: b.position.y - 60 }); }
+    if (h) for (const b of notes) { Sleeping.set(b, false); if (b.position.y > h - 300) Body.translate(b, { x: 0, y: H - h }); if (b.position.x > W - 20 && !b.note.blown) Body.setPosition(b, { x: Math.random() * (W - 60) + 30, y: b.position.y - 60 }); }
   }
   function drop(y = -50) {
     const s = size() * (.93 + Math.random() * .14), t = NOTES[pool[n % pool.length]], c = COLORS[n++ % 4];
     const b = Bodies.rectangle(s + Math.random() * (W - 2 * s), y, s * .98, s * .98, { angle: Math.random() * 1.4 - .7, friction: .6, frictionStatic: .8, frictionAir: .034 + Math.random() * .016, restitution: 0, density: .0008, chamfer: { radius: 1.5 }, sleepThreshold: 45 });
-    b.note = { img: paint(s, c, t), f: 1, p: Math.random() * 6.3 }; notes.push(b); Composite.add(engine.world, b);
+    b.note = { img: paint(s, c, t), f: 1, p: Math.random() * 6.3, up: .3 + Math.random() * .7, air: b.frictionAir, blown: false }; notes.push(b); Composite.add(engine.world, b);
+  }
+  // Notes near the pointer fly off past the nearest side of the screen, over the rest of the heap
+  function blow() {
+    const R = Math.max(150, Math.min(250, W * .17));
+    for (const b of notes) {
+      const dx = b.position.x - air.x, dy = b.position.y - air.y, d = Math.hypot(dx, dy); if (b.position.y < top || d > R * 1.5) continue;
+      if (b.isSleeping) Sleeping.set(b, false); if (d > R) continue;
+      const near = 1 - d / R, hard = air.gust * (.45 + .55 * near), way = dx / R + air.vx / 14, side = Math.sign(way) || 1; if (hard < .12) continue;
+      b.note.blown = true; b.frictionAir = .012; b.collisionFilter.mask = FLOOR;
+      const vx = side * (12 + 20 * hard), vy = -(2 + 9 * hard * b.note.up);
+      Body.setVelocity(b, { x: b.velocity.x + (vx - b.velocity.x) * .3, y: b.velocity.y + (vy - b.velocity.y) * .3 }); Body.setAngularVelocity(b, b.angularVelocity * .8 + side * .05 * b.note.up);
+    }
   }
   function step() {
     time += 16.6;
-    if (ptr.live) {
-      const lim = v => Math.max(-22, Math.min(22, v)), px = ptr.x, py = ptr.y - main.getBoundingClientRect().top;
-      if (Math.abs(py - broom.position.y) > 300) Body.setPosition(broom, { x: px, y: py });
-      const vx = lim((px - broom.position.x) * .5), vy = lim((py - broom.position.y) * .5); Body.setVelocity(broom, { x: vx, y: vy }); Body.setPosition(broom, { x: broom.position.x + vx, y: broom.position.y + vy });
-      if (Math.abs(vx) + Math.abs(vy) > .3) for (const b of notes) if (b.isSleeping && Math.hypot(b.position.x - broom.position.x, b.position.y - broom.position.y) < 130) Sleeping.set(b, false);
+    if (air.gust > .03) blow();
+    air.gust *= .9; air.vx *= .9;
+    for (let i = notes.length; i--;) {
+      const b = notes[i]; if (!b.note.blown) continue;
+      if (b.position.x < -60 || b.position.x > W + 60) { Composite.remove(engine.world, b); notes.splice(i, 1); }
+      else if (b.speed < 1.2) { b.note.blown = false; b.frictionAir = b.note.air; b.collisionFilter.mask = -1; } // ran out of wind: part of the heap again
     }
     for (const b of notes) if (!b.isSleeping && b.position.y < H - 260) { b.force.x += Math.sin(time / 900 + b.note.p) * b.mass * .00007; b.torque += Math.sin(time / 700 + b.note.p * 2) * b.inertia * .0000022; } // drift like paper
     Engine.update(engine, 16.6);
@@ -83,7 +96,7 @@ function rain() {
   }
   function draw() {
     const m = main.getBoundingClientRect(), x0 = m.left, y0 = m.top, seam = y0 + top, lower = seam < vh && m.bottom > 0;
-    gs.setTransform(D, 0, 0, D, 0, 0); gs.clearRect(0, 0, vw, vh); gs.save(); gs.beginPath(); gs.rect(0, 0, vw, Math.max(0, Math.min(vh, seam))); gs.clip();
+    gs.setTransform(D, 0, 0, D, 0, 0); gs.clearRect(0, 0, vw, vh); gs.save(); gs.beginPath(); gs.rect(0, 0, vw, Math.max(0, Math.min(vh, Math.ceil(seam) + 1))); gs.clip();
     if (lower) { gh.setTransform(D, 0, 0, D, 0, 0); gh.clearRect(0, 0, W, H - top); }
     for (const b of notes) {
       const { img } = b.note, { x, y } = b.position; b.note.f += ((words.some(w => x > w[0] && x < w[1] && y > w[2] && y < w[3]) ? .14 : 1) - b.note.f) * .14;
@@ -105,8 +118,14 @@ function rain() {
   draw();
   const refit = () => { fit(); draw(); }; new ResizeObserver(() => { if (main.clientWidth !== Math.round(W) || Math.abs(main.offsetHeight - H) > 1) refit(); }).observe(main); addEventListener('resize', refit);
   if (calm) { addEventListener('scroll', draw, { passive: true }); return; }
-  addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; ptr.x = e.clientX - main.getBoundingClientRect().left; ptr.y = e.clientY; if (!ptr.live) { ptr.live = true; Body.setPosition(broom, { x: ptr.x, y: ptr.y - main.getBoundingClientRect().top }); } });
-  document.documentElement.addEventListener('pointerleave', () => { ptr.live = false; Body.setVelocity(broom, { x: 0, y: 0 }); Body.setPosition(broom, { x: -900, y: -900 }); });
+  // Only over the heap's section, and only while the pointer moves
+  let px = null, py = 0;
+  pile.addEventListener('pointermove', e => {
+    const m = main.getBoundingClientRect(); air.x = e.clientX - m.left; air.y = e.clientY - m.top;
+    if (px !== null) { const vx = e.clientX - px, vy = e.clientY - py; air.vx = Math.max(-30, Math.min(30, air.vx * .5 + vx)); air.gust = Math.min(1, air.gust + Math.hypot(vx, vy) / 40); }
+    px = e.clientX; py = e.clientY;
+  });
+  pile.addEventListener('pointerleave', () => { px = null; });
   last = performance.now(); requestAnimationFrame(tick);
 }
 document.fonts.load('500 10px Inter').then(rain, rain);
