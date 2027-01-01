@@ -57,11 +57,13 @@ const trace = pts => { // one smooth line through the points; at(0..1) gives the
   }
   return { len, at: u => { const L = u * len; let i = 1; while (i < out.length - 1 && out[i][2] < L) i++; const a = out[i - 1], b = out[i], m = (L - a[2]) / (b[2] - a[2] || 1); return a.map((v, n) => v + (b[n] - v) * m); } };
 };
-const FLY = {
+// A strong note flies the whole line. A weaker one drops out after fewer loops: cut() ends the line at a point and lands it
+const cut = (pts, ...ends) => ends.map(([n, ...land]) => [...pts.slice(0, n + 1), ...land]);
+const FLY = { // weakest first
   // Blower to the ground: always moving on away from him, with three loops on the way. The first is 30% taller than him, each next one smaller
-  ground: trace([[0.0, 0.0], [0.52, 0.0], [1.39, 0.03], [2.04, 0.17], [2.34, 0.31], [2.52, 0.69], [2.48, 1.0], [2.26, 1.23], [2.02, 1.3], [1.92, 1.12], [1.99, 0.69], [2.21, 0.35], [2.59, 0.12], [3.35, 0.06], [3.84, 0.11], [4.09, 0.25], [4.24, 0.5], [4.09, 0.65], [3.91, 0.61], [3.95, 0.4], [4.13, 0.15], [4.43, 0.06], [4.87, 0.06], [5.3, 0.17], [5.59, 0.3], [5.52, 0.39], [5.38, 0.38], [5.38, 0.25], [5.68, 0.11], [6.8, 0.1]]),
+  ground: [[[0, 0], [.35, .1], [.8, .34], [1.3, .42], [1.75, .32], [2.15, .12], [2.4, 0]], ...cut([[0.0, 0.0], [0.52, 0.0], [1.39, 0.03], [2.04, 0.17], [2.34, 0.31], [2.52, 0.69], [2.48, 1.0], [2.26, 1.23], [2.02, 1.3], [1.92, 1.12], [1.99, 0.69], [2.21, 0.35], [2.59, 0.12], [3.35, 0.06], [3.84, 0.11], [4.09, 0.25], [4.24, 0.5], [4.09, 0.65], [3.91, 0.61], [3.95, 0.4], [4.13, 0.15], [4.43, 0.06], [4.87, 0.06], [5.3, 0.17], [5.59, 0.3], [5.52, 0.39], [5.38, 0.38], [5.38, 0.25], [5.68, 0.11], [6.8, 0.1]], [13, [3.9, 0]], [22, [5.4, 0]], [99])].map(trace),
   // Blower straight or up: a long arc, then it rolls over twice, lower each time, and settles
-  straight: trace([[0, .6], [.4, .7], [.92, .75], [1.37, .66], [1.68, .5], [1.82, .31], [1.69, .11], [1.5, .24], [1.55, .4], [1.68, .51], [1.87, .56], [2.15, .48], [2.29, .31], [2.27, .17], [2.2, .17], [2.2, .27], [2.31, .31], [2.46, .25], [2.62, .11], [2.72, 0]])
+  straight: cut([[0, .6], [.4, .7], [.92, .75], [1.37, .66], [1.68, .5], [1.82, .31], [1.69, .11], [1.5, .24], [1.55, .4], [1.68, .51], [1.87, .56], [2.15, .48], [2.29, .31], [2.27, .17], [2.2, .17], [2.2, .27], [2.31, .31], [2.46, .25], [2.62, .11], [2.72, 0]], [3, [1.62, .45], [1.85, .22], [2, 0]], [12, [2.45, .1], [2.55, 0]], [99]).map(trace)
 };
 
 // Post-its fall from the top of the page, behind the words and pictures, and collect above the footer. In the last 360px above it, the pointer becomes a man with a leaf blower.
@@ -97,19 +99,23 @@ function rain() {
     for (const b of notes) {
       const k = b.note, ahead = (b.position.x - air.x) * air.face; if (k.fly || time < k.rest || H - b.position.y > 190 || ahead < -60 || ahead > R * 1.3) continue;
       if (b.isSleeping) Sleeping.set(b, false); if (ahead < 5 || ahead > R || Math.random() > (.04 + .12 * (1 - ahead / R)) * POWER) continue;
-      const up = air.tilt >= .5, big = up ? (1.15 + .55 * Math.random()) * (1 + .5 * (air.tilt - .5)) : .94 + .12 * Math.random();
-      k.fly = up ? FLY.straight : FLY.ground; k.big = big; k.wide = up ? big * 1.15 : .9 + .35 * Math.random(); k.face = air.face; k.u = 0; k.x = b.position.x; k.y = b.position.y; k.turn = b.angle; k.pace = ((up ? 3.9 : 5.2) + Math.random() * .9) * POWER;
+      // Momentum, 0 to 1: most for a note right at the blower, less further out, and no two notes catch the wind the same way
+      const up = air.tilt >= .5, go = Math.max(0, Math.min(1, .15 + .75 * (1 - ahead / R) + (Math.random() - .5) * .4)), loops = go > .72 ? 3 : go > .48 ? 2 : go > .26 ? 1 : 0;
+      k.low = !up; k.fly = up ? FLY.straight[loops > 1 ? 2 : loops] : FLY.ground[loops];
+      k.big = up ? (1 + .6 * go) * (1 + .5 * (air.tilt - .5)) : loops ? .72 + .3 * go : .8 + .6 * Math.random(); k.wide = up ? k.big * 1.15 : .85 + .4 * go;
+      k.speed = ((up ? 3.9 : 5.2) + Math.random() * .9) * POWER * (.55 + 2.1 * go); k.fade = 1.3 + 3.1 * go; k.sway = loops ? 1.5 : 6; if (!loops) k.speed *= .6; // the harder the burst, the more there is to lose
+      k.face = air.face; k.u = 0; k.x = b.position.x; k.y = b.position.y; k.turn = b.angle;
       b.collisionFilter.mask = 0; b.frictionAir = 0;
       for (const o of notes) if (o.isSleeping && Math.abs(o.position.x - b.position.x) < 130) Sleeping.set(o, false); // whatever lay on it falls
     }
   }
   function fly(b) {
-    const k = b.note, half = size() / 2, speed = k.pace * 2.4 * Math.max(.1, Math.exp(-4.2 * k.u)); // ease out, from Jaikar's timing marks: a burst, then it loses momentum
+    const k = b.note, half = size() / 2, speed = Math.max(k.sway > 2 ? 1.9 : 2.6, k.speed * Math.exp(-k.fade * k.u)); // ease out, from Jaikar's timing marks: a burst, then it loses momentum
     k.u += speed / (k.fly.len * TALL * (k.big + k.wide) / 2);
-    if (k.u >= 1) { const on = k.fly === FLY.ground ? speed : 1.2; k.fly = null; k.rest = time + 350; b.collisionFilter.mask = -1; b.frictionAir = k.air; Body.setVelocity(b, { x: k.face * on, y: .6 }); Body.setAngularVelocity(b, 0); return; } // down: part of the heap again
-    const [x, y, , h] = k.fly.at(k.u), lift = Math.min(1, k.u / .16), e = lift * lift * (3 - 2 * lift), path = H - half - y * (TALL * k.big - (k.fly === FLY.ground ? half * .6 : 0));
-    const tx = k.x + k.face * x * TALL * k.wide, ty = k.y + (path - k.y) * e + Math.sin(time / 120 + k.p) * 1.5;
-    Body.setVelocity(b, { x: tx - b.position.x, y: ty - b.position.y }); Body.setAngularVelocity(b, (k.turn - k.face * h * e + Math.sin(time / 170 + k.p) * .25 - b.angle) * .4); // tumbles with the loop, so the spin slows down too
+    if (k.u >= 1) { const on = k.low ? speed : 1.2; k.fly = null; k.rest = time + 350; b.collisionFilter.mask = -1; b.frictionAir = k.air; Body.setVelocity(b, { x: k.face * on, y: .6 }); Body.setAngularVelocity(b, 0); return; } // down: part of the heap again
+    const [x, y, , h] = k.fly.at(k.u), lift = Math.min(1, k.u / .16), e = lift * lift * (3 - 2 * lift), path = H - half - y * (TALL * k.big - (k.low ? half * .6 : 0));
+    const tx = k.x + k.face * x * TALL * k.wide, ty = k.y + (path - k.y) * e + Math.sin(time / (k.sway > 2 ? 210 : 120) + k.p) * k.sway * (1 - k.u);
+    Body.setVelocity(b, { x: tx - b.position.x, y: ty - b.position.y }); Body.setAngularVelocity(b, (k.turn - k.face * h * e + Math.sin(time / 170 + k.p) * (k.sway > 2 ? .5 : .25) - b.angle) * .4); // tumbles with the loop, so the spin slows down too
   }
   function step() {
     time += 16.6;
