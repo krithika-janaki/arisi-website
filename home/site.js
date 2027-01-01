@@ -48,21 +48,52 @@ const MAN = `<svg class="turn" viewBox="0 0 132 100" fill="#0b0b0b" stroke="#f9f
 <path d="M39 37q3 13 17 13" fill="none" stroke-width="11"/><path d="M39 37q3 13 15 13" fill="none" stroke="#00be5a" stroke-width="6.8"/><circle cx="58" cy="50" r="3.6"/>
 <circle cx="41" cy="18" r="8.5"/><path d="M32 16q0-10 9-10 8 0 9 8l9 2q0 2-3 2z" fill="#00be5a"/><circle cx="39.500" cy="20.500" r="3.200" fill="#f9f4e5"/></svg>`;
 
-// The two ways a note flies, traced from Jaikar's drawing. [away from him, above the ground], in heights of the man.
-const trace = pts => { // one smooth line through the points; at(0..1) gives the place and the heading
-  const q = i => pts[Math.max(0, Math.min(pts.length - 1, i))], out = []; let len = 0;
-  for (let i = 0; i < pts.length - 1; i++) for (let k = 0; k < 12; k++) {
-    const t = k / 12, [a, b, c, d] = [q(i - 1), q(i), q(i + 1), q(i + 2)], f = n => .5 * (2 * b[n] + (c[n] - a[n]) * t + (2 * a[n] - 5 * b[n] + 4 * c[n] - d[n]) * t * t + (3 * b[n] - a[n] - 3 * c[n] + d[n]) * t * t * t), p = [f(0), f(1)], o = out[out.length - 1];
-    if (o) len += Math.hypot(p[0] - o[0], p[1] - o[1]); let h = o ? Math.atan2(p[1] - o[1], p[0] - o[0]) : 0; if (o) { while (h - o[3] > Math.PI) h -= 2 * Math.PI; while (h - o[3] < -Math.PI) h += 2 * Math.PI; } out.push([p[0], p[1], len, h]);
-  }
-  return { len, at: u => { const L = u * len; let i = 1; while (i < out.length - 1 && out[i][2] < L) i++; const a = out[i - 1], b = out[i], m = (L - a[2]) / (b[2] - a[2] || 1); return a.map((v, n) => v + (b[n] - v) * m); } };
-};
-const FLY = {
-  // Blower to the ground: always moving on away from him, with three loops on the way. The first is 30% taller than him, each next one smaller
-  ground: trace([[0.0, 0.0], [0.52, 0.0], [1.39, 0.03], [2.04, 0.17], [2.34, 0.31], [2.52, 0.69], [2.48, 1.0], [2.26, 1.23], [2.02, 1.3], [1.92, 1.12], [1.99, 0.69], [2.21, 0.35], [2.59, 0.12], [3.35, 0.06], [3.84, 0.11], [4.09, 0.25], [4.24, 0.5], [4.09, 0.65], [3.91, 0.61], [3.95, 0.4], [4.13, 0.15], [4.43, 0.06], [4.87, 0.06], [5.3, 0.17], [5.59, 0.3], [5.52, 0.39], [5.38, 0.38], [5.38, 0.25], [5.68, 0.11], [6.8, 0.1]]),
-  // Blower straight or up: a long arc, then it rolls over twice, lower each time, and settles
-  straight: trace([[0, .6], [.4, .7], [.92, .75], [1.37, .66], [1.68, .5], [1.82, .31], [1.69, .11], [1.5, .24], [1.55, .4], [1.68, .51], [1.87, .56], [2.15, .48], [2.29, .31], [2.27, .17], [2.2, .17], [2.2, .27], [2.31, .31], [2.46, .25], [2.62, .11], [2.72, 0]])
-};
+// The air. A cone of wind from the nozzle, strongest at the mouth; it spreads, weakens, and turns along the ground where it hits it.
+// Its edges roll up into swirls that travel on and fade. Notes are never told where to go: they only feel this.
+// Lengths in px, speeds in px a step (60 a second), heights measured up from the ground.
+const rnd = (a, b) => a + Math.random() * (b - a);
+function makeWind(STRENGTH) {
+  const w = { power: 0, x: 0, face: 1, aim: 36, t: 0, swirls: [], next: 0, n: [0, 0], d: [1, 0] };
+  const jet = (x, y, ny, dy) => { // one cone; ny, dy: height of the mouth and its slope
+    const px = (x - w.n[0]) * w.face, py = y - ny, along = px * w.d[0] + py * dy; if (along < 0) return 0;
+    const off = (py * w.d[0] - px * dy) / (15 + along * .3); return Math.exp(-off * off) / (1 + along / 165);
+  };
+  w.step = (on, x, face, aim) => { // aim, in degrees, all the way round him: 90 at his feet, 0 straight ahead, -90 straight up, -180 behind him, -270 his feet again
+    w.t++; w.power += ((on ? 1 : 0) - w.power) * (on ? .035 : .06); // the motor takes a moment
+    if (on) { if (face !== w.face) w.power *= .5; w.x = x; w.face = face; w.aim += (aim - w.aim) * .14; }
+    const down = (w.aim + Math.sin(w.t / 23) * 2.5 + Math.sin(w.t / 9.1) * 1.5) * Math.PI / 180;
+    w.d = [Math.cos(down), -Math.sin(down)]; w.n = [w.x + w.face * (9 + 45 * w.d[0]), Math.max(7, 42 + 45 * w.d[1])];
+    w.gust = w.power * STRENGTH * (1 + .14 * Math.sin(w.t / 17) + .1 * Math.sin(w.t / 6.3 + 2));
+    if (w.power > .35 && w.t > w.next) {
+      w.next = w.t + rnd(13, 30); const R = rnd(32, 74), far = rnd(50, 150), pace = w.power * STRENGTH * rnd(.26, .42), turn = w.power * STRENGTH * rnd(.42, .68);
+      const dip = -Math.asin(w.d[1]) * 180 / Math.PI; // how far the wind points below level
+      if (dip > 60) { const side = Math.random() < .5 ? -1 : 1; w.swirls.push({ x: w.n[0] + side * far * .7, y: R * .9, R, s: turn * side, vx: side * pace * .8, vy: rnd(0, .4), keep: rnd(.983, .991) }); } // at his feet: out both ways along the ground
+      else { // off the top of the wind, or from under it when he aims high
+        const side = dip < 12 ? (Math.random() < .5 ? -1 : 1) : Math.sign(w.d[0]), cx = w.d[0], cy = w.d[1];
+        w.swirls.push({ x: w.n[0] + w.face * (far * cx - side * cy * R * .6), y: Math.max(R * .85, w.n[1] + far * cy + side * cx * R * .6), R, s: turn * side * w.face, vx: w.face * pace * cx, vy: pace * Math.max(0, cy) + rnd(0, dip > 12 ? .45 : .3), keep: rnd(.983, .991) });
+      }
+    }
+    for (let i = w.swirls.length; i--;) { const v = w.swirls[i]; v.x += v.vx; v.y = Math.max(v.R * .7, v.y + v.vy); v.vx *= .991; v.vy *= .985; v.s *= v.keep; v.R *= 1.0015; if (Math.abs(v.s) < .5) w.swirls.splice(i, 1); }
+  };
+  w.at = (x, y) => { // the wind at a point: [sideways, up]
+    let vx = 0, vy = 0;
+    if (w.gust > .05) { const a = jet(x, y, w.n[1], w.d[1]) * w.gust, b = jet(x, y, -w.n[1], -w.d[1]) * w.gust; vx += (a + b) * w.d[0] * w.face; vy += (a - b) * w.d[1]; } // b: the same wind, turned back up by the ground
+    const steep = w.gust > .05 ? Math.max(0, -w.d[1] - .7) / .3 : 0; // blowing down at his feet: the wind splashes out both ways and throws things up
+    if (steep) { const dx = x - w.n[0], far = Math.abs(dx), low = Math.exp(-y * y / 2600), g = w.gust * steep * .85 / (1 + far / 130); vx += Math.sign(dx) * g * low * Math.min(1, far / 22); vy += g * .34 * Math.exp(-Math.pow((far - 70) / 60, 2)) * Math.exp(-y / 130); }
+    for (const v of w.swirls) { const dx = x - v.x, dy = y - v.y, q = (dx * dx + dy * dy) / (v.R * v.R); if (q > 7) continue; const k = v.s / v.R * Math.exp(.5 - q / 2); vx -= dy * k; vy += dx * k; }
+    const busy = Math.min(3, Math.hypot(vx, vy) * .22); // fine turbulence, only where the air is moving
+    if (busy > .02) { const t = w.t / 40; vx += busy * Math.cos(y / 31 + t) * Math.sin(x / 47 - t * .7); vy -= busy * Math.sin(y / 31 + t) * Math.cos(x / 47 - t * .7) * .7; }
+    if (vy < 0) vy *= Math.max(0, Math.min(1, (y - 14) / 45)); // nothing blows through the ground
+    return [vx, vy];
+  };
+  return w;
+}
+// A sheet of paper in that wind: catches it face on, slips through it edge on, so it swoops, flutters and tumbles. k.light: how easily it is carried
+function paper(k, air, v, angle, spin) {
+  const rx = air[0] - v[0], ry = air[1] - v[1], nx = -Math.sin(angle), ny = Math.cos(angle), face = rx * nx + ry * ny, edge = rx * ny - ry * nx, hit = Math.hypot(rx, ry);
+  const g = .125, cf = .075 * k.light, ce = .03 * k.light, turn = Math.atan2(ry, rx) - angle;
+  return { vx: v[0] + cf * face * nx + ce * edge * ny, vy: v[1] + cf * face * ny - ce * edge * nx - g, spin: Math.max(-.16, Math.min(.16, spin * .975 + .0011 * hit * Math.sin(2 * turn + k.skew))) };
+}
 
 // Post-its fall from the top of the page, behind the words and pictures, and collect above the footer. In the last 360px above it, the pointer becomes a man with a leaf blower.
 function rain() {
@@ -71,11 +102,11 @@ function rain() {
   const heap = pile.querySelector('canvas'), gs = sky.getContext('2d'), gh = heap.getContext('2d');
   const engine = Engine.create({ gravity: { y: .45 }, positionIterations: 8, enableSleeping: true });
   let W = 0, H = 0, top = 0, vw = 0, vh = 0, walls = [], notes = [], words = [], n = 0, last = 0, due = 0, acc = 0, time = 0;
-  const air = { x: 0, face: 1, tilt: 0, on: false }, BAND = 360, WALL = 2, FLOOR = 4;               // the man: where he stands, which way he faces
+  const air = { x: 0, face: 1, aim: 36, on: false }, BAND = 360, WALL = 2, FLOOR = 4;               // the man: where he stands, which way he faces
   const size = () => Math.max(28, Math.min(45, W * .03));                             // 60% of the first version
   const most = () => Math.min(140, Math.round(W * Math.min(170, (H - top) * .26) / size() ** 2));
   const every = () => Math.max(1000, 1500000 / W);                                     // a new note at the top, in ms
-  const landed = b => !b.note.fly && b.position.y > H - 260 && (b.isSleeping || b.speed < .6);
+  const landed = b => !b.note.air && b.position.y > H - 260 && (b.isSleeping || b.speed < .6);
 
   function fit() {
     const h = H, r = main.getBoundingClientRect(), p = pile.getBoundingClientRect(); W = r.width; H = r.height; top = p.top - r.top; vw = document.documentElement.clientWidth; vh = innerHeight;
@@ -83,40 +114,40 @@ function rain() {
     Composite.remove(engine.world, walls);
     walls = [Bodies.rectangle(W / 2, H + 60, W * 3, 120, { isStatic: true, friction: 1, collisionFilter: { category: FLOOR } }), Bodies.rectangle(-60, H / 2, 120, H * 2, { isStatic: true, collisionFilter: { category: WALL } }), Bodies.rectangle(W + 60, H / 2, 120, H * 2, { isStatic: true, collisionFilter: { category: WALL } })]; Composite.add(engine.world, walls);
     words = [...main.querySelectorAll('.txt')].map(t => { const g = document.createRange(); g.selectNodeContents(t); const q = g.getBoundingClientRect(); return [q.left - r.left - 26, q.right - r.left + 26, q.top - r.top - 24, q.bottom - r.top + 24]; });
-    if (h) for (const b of notes) { Sleeping.set(b, false); if (b.position.y > h - 300) Body.translate(b, { x: 0, y: H - h }); if (b.position.x > W - 20 && !b.note.fly) Body.setPosition(b, { x: Math.random() * (W - 60) + 30, y: b.position.y - 60 }); }
+    if (h) for (const b of notes) { Sleeping.set(b, false); if (b.position.y > h - 300) Body.translate(b, { x: 0, y: H - h }); if (b.position.x > W - 20 && !b.note.air) Body.setPosition(b, { x: Math.random() * (W - 60) + 30, y: b.position.y - 60 }); }
   }
   function drop(y = -50) {
     const s = size() * (.93 + Math.random() * .14), t = NOTES[pool[n % pool.length]], c = COLORS[n++ % 4];
     const b = Bodies.rectangle(s + Math.random() * (W - 2 * s), y, s * .98, s * .98, { angle: Math.random() * 1.4 - .7, friction: .6, frictionStatic: .8, frictionAir: .034 + Math.random() * .016, restitution: 0, density: .0008, chamfer: { radius: 1.5 }, sleepThreshold: 45 });
-    b.note = { img: paint(s, c, t), f: 1, p: Math.random() * 6.3, up: .3 + Math.random() * .7, air: b.frictionAir, fly: null, rest: 0 }; notes.push(b); Composite.add(engine.world, b);
+    b.note = { img: paint(s, c, t), f: 1, p: Math.random() * 6.3, up: .3 + Math.random() * .7, drag: b.frictionAir, air: 0, calm: 0, light: rnd(.7, 1.35), skew: rnd(-.5, .5) }; notes.push(b); Composite.add(engine.world, b);
   }
-  // Picks up the notes in front of him, a few at a time, and sends each along its path
-  const TALL = 85, POWER = 1.3; // the man, in px. POWER: speed, reach and how many notes he picks up at once
-  function blow() {
-    const R = Math.max(130, Math.min(210, W * .16)) * POWER;
+  const wind = makeWind(24.15); // the one number for his strength
+  const up = b => H - b.position.y;
+  // Resting notes let go when the wind on them beats their grip; the deeper a note is buried, the tighter it is held, so the heap peels off in layers
+  function lift() {
+    if (wind.power < .05 && !wind.swirls.length) return;
     for (const b of notes) {
-      const k = b.note, ahead = (b.position.x - air.x) * air.face; if (k.fly || time < k.rest || H - b.position.y > 190 || ahead < -60 || ahead > R * 1.3) continue;
-      if (b.isSleeping) Sleeping.set(b, false); if (ahead < 5 || ahead > R || Math.random() > (.04 + .12 * (1 - ahead / R)) * POWER) continue;
-      const up = air.tilt >= .5, big = up ? (1.15 + .55 * Math.random()) * (1 + .5 * (air.tilt - .5)) : .94 + .12 * Math.random();
-      k.fly = up ? FLY.straight : FLY.ground; k.big = big; k.wide = up ? big * 1.15 : .9 + .35 * Math.random(); k.face = air.face; k.u = 0; k.x = b.position.x; k.y = b.position.y; k.turn = b.angle; k.pace = ((up ? 3.9 : 5.2) + Math.random() * .9) * POWER;
-      b.collisionFilter.mask = 0; b.frictionAir = 0;
-      for (const o of notes) if (o.isSleeping && Math.abs(o.position.x - b.position.x) < 130) Sleeping.set(o, false); // whatever lay on it falls
+      const k = b.note; if (k.air || up(b) > 480) continue;
+      const a = wind.at(b.position.x, up(b)), f = Math.hypot(a[0], a[1]); if (f < 2.2) continue;
+      let over = 0; for (const o of notes) if (o !== b && !o.note.air && Math.abs(o.position.x - b.position.x) < 30 && o.position.y < b.position.y - 14 && o.position.y > b.position.y - 90) over++;
+      if (f * k.light < 2.6 + over * 2.3 || Math.random() > .22) continue;
+      k.air = 1; k.calm = 0; b.collisionFilter.mask = FLOOR; b.frictionAir = 0; b.friction = .08; b.frictionStatic = .1; Sleeping.set(b, false);
+      for (const o of notes) if (o.isSleeping && Math.abs(o.position.x - b.position.x) < 110) Sleeping.set(o, false); // whatever lay on it falls
     }
   }
-  function fly(b) {
-    const k = b.note, half = size() / 2; k.u += k.pace * (1.15 - .45 * k.u) / (k.fly.len * TALL * (k.big + k.wide) / 2);
-    if (k.u >= 1) { const on = k.fly === FLY.ground ? k.pace * .8 : 1.2; k.fly = null; k.rest = time + 350; b.collisionFilter.mask = -1; b.frictionAir = k.air; Body.setVelocity(b, { x: k.face * on, y: .6 }); Body.setAngularVelocity(b, 0); return; } // down: part of the heap again
-    const [x, y, , h] = k.fly.at(k.u), lift = Math.min(1, k.u / .16), e = lift * lift * (3 - 2 * lift), path = H - half - y * (TALL * k.big - (k.fly === FLY.ground ? half * .6 : 0));
-    const tx = k.x + k.face * x * TALL * k.wide, ty = k.y + (path - k.y) * e + Math.sin(time / 120 + k.p) * 1.5;
-    Body.setVelocity(b, { x: tx - b.position.x, y: ty - b.position.y }); Body.setAngularVelocity(b, (k.turn - k.face * h * e + Math.sin(time / 170 + k.p) * .25 - b.angle) * .2); // tumbles with the loop
+  function carry(b) {
+    const k = b.note, a = wind.at(b.position.x, up(b)), p = paper(k, a, [b.velocity.x, -b.velocity.y], -b.angle, -b.angularVelocity);
+    Sleeping.set(b, false); b.force.y -= b.mass * .00045; Body.setVelocity(b, { x: p.vx, y: -p.vy }); Body.setAngularVelocity(b, -p.spin);
+    k.calm = Math.hypot(a[0], a[1]) < 1.3 ? k.calm + 1 : 0;
+    if (k.calm > 14 && up(b) < 190) { k.air = 0; b.collisionFilter.mask = -1; b.frictionAir = k.drag; b.friction = .6; b.frictionStatic = .8; } // the wind has let go: part of the heap again
   }
   function step() {
     time += 16.6;
-    if (air.on) blow();
+    wind.step(air.on, air.x, air.face, air.aim); lift();
     for (let i = notes.length; i--;) {
-      const b = notes[i]; if (b.position.x < -50 || b.position.x > W + 50) { Composite.remove(engine.world, b); notes.splice(i, 1); } else if (b.note.fly) fly(b);
+      const b = notes[i]; if (b.position.x < -50 || b.position.x > W + 50) { Composite.remove(engine.world, b); notes.splice(i, 1); } else if (b.note.air) carry(b);
     }
-    for (const b of notes) if (!b.isSleeping && !b.note.fly && b.position.y < H - 260) { b.force.x += Math.sin(time / 900 + b.note.p) * b.mass * .00007; b.torque += Math.sin(time / 700 + b.note.p * 2) * b.inertia * .0000022; } // drift like paper
+    for (const b of notes) if (!b.isSleeping && !b.note.air && b.position.y < H - 260) { b.force.x += Math.sin(time / 900 + b.note.p) * b.mass * .00007; b.torque += Math.sin(time / 700 + b.note.p * 2) * b.inertia * .0000022; } // drift like paper
     Engine.update(engine, 16.6);
   }
   // Out of sight, the oldest notes make room, so the fall never has to stop
@@ -130,7 +161,7 @@ function rain() {
     const m = main.getBoundingClientRect(), x0 = m.left, y0 = m.top, seam = y0 + top, lower = seam < vh && m.bottom > 0;
     gs.setTransform(D, 0, 0, D, 0, 0); gs.clearRect(0, 0, vw, vh); gs.save(); gs.beginPath(); gs.rect(0, 0, vw, Math.max(0, Math.min(vh, Math.ceil(seam) + 1))); gs.clip();
     if (lower) { gh.setTransform(D, 0, 0, D, 0, 0); gh.clearRect(0, 0, W, H - top); }
-    for (const b of [...notes.filter(b => !b.note.fly), ...notes.filter(b => b.note.fly)]) { // flying notes in front of the heap
+    for (const b of [...notes.filter(b => !b.note.air), ...notes.filter(b => b.note.air)]) { // flying notes in front of the heap
       const { img } = b.note, { x, y } = b.position; b.note.f += ((words.some(w => x > w[0] && x < w[1] && y > w[2] && y < w[3]) ? .14 : 1) - b.note.f) * .14;
       const put = (g, dx, dy) => { g.save(); g.globalAlpha = b.note.f; g.translate(x + dx, y + dy); g.rotate(b.angle); g.drawImage(img.c, -img.S / 2, -img.S / 2, img.S, img.S); g.restore(); };
       if (y < top + 60 && y + y0 > -60 && y + y0 < vh + 60) put(gs, x0, y0);
@@ -154,10 +185,12 @@ function rain() {
   const man = document.createElement('div'); man.className = 'man'; man.setAttribute('aria-hidden', 'true'); man.innerHTML = MAN; pile.append(man);
   const turn = man.querySelector('.turn'), gun = man.querySelector('.gun'), legs = man.querySelectorAll('.leg'); let px = null, walked = 0, rest = 0;
   const off = () => { air.on = false; px = null; man.classList.remove('on'); pile.style.cursor = ''; };
+  const AIM = [[0, 90], [24, 40], [58, 0], [105, -45], [165, -90], [215, -135], [260, -180], [305, -222], [350, -270]]; // mouse height above the footer, and where the blower points: a full circle, from his feet, ahead, up, over his shoulder, behind him and down again
   const move = e => {
     const m = main.getBoundingClientRect(), y = m.bottom - e.clientY; if (y < 0 || y > BAND || e.target.closest('.txt')) return off(); // the links keep a normal pointer
     air.x = e.clientX - m.left; air.on = true; man.classList.add('on'); pile.style.cursor = 'none'; man.style.transform = `translateX(${air.x}px)`;
-    air.tilt = Math.max(0, Math.min(1, y / 105)); gun.style.transform = `rotate(${6 - 54 * air.tilt}deg)`; // mouse at the footer: down. At his waist: straight. At his head or higher: up
+const at = AIM.findIndex(p => y <= p[0]), [y0, a0] = AIM[Math.max(0, at - 1)] , [y1, a1] = AIM[at < 0 ? AIM.length - 1 : Math.max(1, at)]; air.aim = at < 0 ? -270 : a0 + (a1 - a0) * Math.max(0, Math.min(1, (y - y0) / (y1 - y0)));
+    gun.style.transform = `translateY(${-7 * Math.max(0, Math.sin(air.aim * Math.PI / 180) - .76) / .24}px) rotate(${air.aim - 30}deg)`; // he lifts it a little to blow at his own feet
     if (px === null) { px = e.clientX; return; }
     const d = e.clientX - px; if (Math.abs(d) < 3) return; // a shaky hand doesn't spin him round
     px = e.clientX; air.face = Math.sign(d); turn.style.transform = `scaleX(${air.face})`;
