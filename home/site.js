@@ -58,9 +58,9 @@ function makeWind(STRENGTH) {
     const px = (x - w.n[0]) * w.face, py = y - ny, along = px * w.d[0] + py * dy; if (along < 0) return 0;
     const off = (py * w.d[0] - px * dy) / (15 + along * .3); return Math.exp(-off * off) / (1 + along / 165);
   };
-  w.step = (on, x, face, aim) => { // aim, in degrees, all the way round him: 90 at his feet, 0 straight ahead, -90 straight up, -180 behind him, -270 his feet again
+  w.step = (on, x, face, aim) => { // aim, in degrees: 90 at his feet, 0 straight ahead, -90 straight up. Always on the side he faces
     w.t++; w.power += ((on ? 1 : 0) - w.power) * (on ? .035 : .06); // the motor takes a moment
-    if (on) { if (face !== w.face) w.power *= .5; w.x = x; w.face = face; w.aim += (aim - w.aim) * .14; }
+    if (on) { if (face !== w.face) w.power *= .5; w.x = x; w.face = face; w.aim += (aim - w.aim) * .1; }
     const down = (w.aim + Math.sin(w.t / 23) * 2.5 + Math.sin(w.t / 9.1) * 1.5) * Math.PI / 180;
     w.d = [Math.cos(down), -Math.sin(down)]; w.n = [w.x + w.face * (9 + 45 * w.d[0]), Math.max(7, 42 + 45 * w.d[1])];
     w.gust = w.power * STRENGTH * (1 + .14 * Math.sin(w.t / 17) + .1 * Math.sin(w.t / 6.3 + 2));
@@ -172,6 +172,7 @@ function rain() {
   function tick(now) {
     acc += Math.min(50, now - last); last = now; while (acc >= 16.6) { step(); acc -= 16.6; }
     if (now > due) { due = now + every(); if (trim()) drop(); }
+    gun.style.transform = `translateY(${-7 * Math.max(0, Math.sin(wind.aim * Math.PI / 180) - .76) / .24}px) rotate(${wind.aim - 30}deg)`; // the blower has weight: it follows the mouse, a little behind. He lifts it to blow at his own feet
     draw(); requestAnimationFrame(tick);
   }
   fit();
@@ -183,17 +184,17 @@ function rain() {
   if (calm) { addEventListener('scroll', draw, { passive: true }); return; }
   // He walks along the top of the footer, turns the way the pointer moves, and blows for as long as he is there
   const man = document.createElement('div'); man.className = 'man'; man.setAttribute('aria-hidden', 'true'); man.innerHTML = MAN; pile.append(man);
-  const turn = man.querySelector('.turn'), gun = man.querySelector('.gun'), legs = man.querySelectorAll('.leg'); let px = null, walked = 0, rest = 0;
+  const turn = man.querySelector('.turn'), gun = man.querySelector('.gun'), legs = man.querySelectorAll('.leg'); let px = null, far = 0, walked = 0, rest = 0;
   const off = () => { air.on = false; px = null; man.classList.remove('on'); pile.style.cursor = ''; };
-  const AIM = [[0, 90], [24, 40], [58, 0], [105, -45], [165, -90], [215, -135], [260, -180], [305, -222], [350, -270]]; // mouse height above the footer, and where the blower points: a full circle, from his feet, ahead, up, over his shoulder, behind him and down again
+  const AIM = [[0, 90], [22, 42], [52, 8], [88, -6], [140, -45], [220, -90]]; // mouse height above the footer, and where the blower points: his feet, the ground ahead, level (easy to hold), up ahead, straight up. Facing left and right makes it a full circle
   const move = e => {
     const m = main.getBoundingClientRect(), y = m.bottom - e.clientY; if (y < 0 || y > BAND || e.target.closest('.txt')) return off(); // the links keep a normal pointer
     air.x = e.clientX - m.left; air.on = true; man.classList.add('on'); pile.style.cursor = 'none'; man.style.transform = `translateX(${air.x}px)`;
-const at = AIM.findIndex(p => y <= p[0]), [y0, a0] = AIM[Math.max(0, at - 1)] , [y1, a1] = AIM[at < 0 ? AIM.length - 1 : Math.max(1, at)]; air.aim = at < 0 ? -270 : a0 + (a1 - a0) * Math.max(0, Math.min(1, (y - y0) / (y1 - y0)));
-    gun.style.transform = `translateY(${-7 * Math.max(0, Math.sin(air.aim * Math.PI / 180) - .76) / .24}px) rotate(${air.aim - 30}deg)`; // he lifts it a little to blow at his own feet
-    if (px === null) { px = e.clientX; return; }
-    const d = e.clientX - px; if (Math.abs(d) < 3) return; // a shaky hand doesn't spin him round
-    px = e.clientX; air.face = Math.sign(d); turn.style.transform = `scaleX(${air.face})`;
+    const at = AIM.findIndex(p => y <= p[0]), [y0, a0] = AIM[Math.max(0, at - 1)] , [y1, a1] = AIM[at < 0 ? AIM.length - 1 : Math.max(1, at)]; air.aim = at < 0 ? -90 : a0 + (a1 - a0) * Math.max(0, Math.min(1, (y - y0) / (y1 - y0)));
+    if (px === null) { px = far = e.clientX; return; }
+    const d = e.clientX - px; px = e.clientX; if (!d) return;
+    far = air.face > 0 ? Math.max(far, px) : Math.min(far, px); // he turns only when the mouse really heads the other way
+    if ((far - px) * air.face > 18) { air.face = -air.face; far = px; turn.style.transform = `scaleX(${air.face})`; }
     walked += Math.min(18, Math.abs(d)); const a = Math.sin(walked / 13) * 20; legs[0].style.transform = `rotate(${a}deg)`; legs[1].style.transform = `rotate(${-a}deg)`;
     clearTimeout(rest); rest = setTimeout(() => { legs[0].style.transform = 'rotate(9deg)'; legs[1].style.transform = 'rotate(-9deg)'; }, 160);
   };

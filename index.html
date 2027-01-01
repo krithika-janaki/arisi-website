@@ -47,7 +47,7 @@ h2{font-size:clamp(34px,3.9vw,56px)}.txt p{margin-top:16px;font-size:clamp(17px,
 .more{text-align:center;padding:clamp(100px,14vw,200px) var(--gut) clamp(90px,12vw,170px)}
 /* 7: the heap */
 .pile{overflow:hidden;min-height:clamp(480px,56vw,700px)}.pile canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.man{position:absolute;left:-40px;bottom:-1px;width:125px;height:94px;pointer-events:none;opacity:0;transition:opacity .15s}.man.on{opacity:1}.man svg{display:block;width:100%;height:100%;overflow:visible;transform-origin:30.5% 50%;transition:transform .16s ease-in-out}.man .leg{transform-origin:40px 58px;transition:transform .09s linear;transform:rotate(9deg)}.man .leg+.leg{transform:rotate(-9deg)}.man .gun{transform-origin:50px 54px;transition:transform .12s ease-out}.man .air path{stroke-dasharray:14 40;animation:air .55s linear infinite}.man .air path+path{animation-delay:-.2s}.man .air path+path+path{animation-delay:-.38s}@keyframes air{from{stroke-dashoffset:14}to{stroke-dashoffset:-32}}
+.man{position:absolute;left:-40px;bottom:-1px;width:125px;height:94px;pointer-events:none;opacity:0;transition:opacity .15s}.man.on{opacity:1}.man svg{display:block;width:100%;height:100%;overflow:visible;transform-origin:30.5% 50%;transition:transform .16s ease-in-out}.man .leg{transform-origin:40px 58px;transition:transform .09s linear;transform:rotate(9deg)}.man .leg+.leg{transform:rotate(-9deg)}.man .gun{transform-origin:50px 54px}.man .air path{stroke-dasharray:14 40;animation:air .55s linear infinite}.man .air path+path{animation-delay:-.2s}.man .air path+path+path{animation-delay:-.38s}@keyframes air{from{stroke-dashoffset:14}to{stroke-dashoffset:-32}}
 .pile .txt{position:relative;width:max-content;max-width:calc(100% - 2*var(--gut));margin:0 auto;padding-top:clamp(56px,7vw,100px)}.pile p{margin:0;max-width:27em;font-size:clamp(20px,2.1vw,30px);line-height:1.4;color:var(--foreground)}.pile a{color:inherit;text-decoration:underline;text-decoration-color:var(--primary);text-decoration-thickness:2px;text-underline-offset:5px}.pile a:hover{color:var(--primary)}
 /* Footer: as it is on the live site */
 footer{background:var(--iris);color:var(--sclera);font-size:15px;overflow:hidden}
@@ -112,6 +112,6 @@ footer nav{display:flex;gap:clamp(28px,4vw,64px);justify-content:flex-end}footer
 
 <script src="home/matter.min.js"></script>
 <script src="/home/scenes.js?v=20261231b"></script>
-<script src="/home/site.js?v=20270101g"></script>
+<script src="/home/site.js?v=20270101h"></script>
 <script src="/home/coming-soon.js?v=20261231b"></script>
 </body></html>
