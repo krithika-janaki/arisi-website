@@ -58,8 +58,8 @@ const trace = pts => { // one smooth line through the points; at(0..1) gives the
   return { len, at: u => { const L = u * len; let i = 1; while (i < out.length - 1 && out[i][2] < L) i++; const a = out[i - 1], b = out[i], m = (L - a[2]) / (b[2] - a[2] || 1); return a.map((v, n) => v + (b[n] - v) * m); } };
 };
 const FLY = {
-  // Blower to the ground: out along the ground, one full loop 30% taller than him, then on away from him, low over the ground
-  ground: trace([[0.0, 0.0], [0.2, 0.0], [0.44, 0.0], [0.63, 0.05], [0.82, 0.18], [0.98, 0.41], [1.09, 0.7], [1.1, 0.95], [1.04, 1.11], [0.88, 1.21], [0.63, 1.3], [0.35, 1.21], [0.23, 1.08], [0.13, 0.78], [0.16, 0.57], [0.24, 0.39], [0.47, 0.23], [0.86, 0.17], [1.27, 0.16]]),
+  // Blower to the ground: always moving on away from him, with three loops on the way. The first is 30% taller than him, each next one smaller
+  ground: trace([[0.0, 0.0], [0.52, 0.0], [1.39, 0.03], [2.04, 0.17], [2.34, 0.31], [2.52, 0.69], [2.48, 1.0], [2.26, 1.23], [2.02, 1.3], [1.92, 1.12], [1.99, 0.69], [2.21, 0.35], [2.59, 0.12], [3.35, 0.06], [3.84, 0.11], [4.09, 0.25], [4.24, 0.5], [4.09, 0.65], [3.91, 0.61], [3.95, 0.4], [4.13, 0.15], [4.43, 0.06], [4.87, 0.06], [5.3, 0.17], [5.59, 0.3], [5.52, 0.39], [5.38, 0.38], [5.38, 0.25], [5.68, 0.11], [6.8, 0.1]]),
   // Blower straight or up: a long arc, then it rolls over twice, lower each time, and settles
   straight: trace([[0, .6], [.4, .7], [.92, .75], [1.37, .66], [1.68, .5], [1.82, .31], [1.69, .11], [1.5, .24], [1.55, .4], [1.68, .51], [1.87, .56], [2.15, .48], [2.29, .31], [2.27, .17], [2.2, .17], [2.2, .27], [2.31, .31], [2.46, .25], [2.62, .11], [2.72, 0]])
 };
@@ -91,14 +91,14 @@ function rain() {
     b.note = { img: paint(s, c, t), f: 1, p: Math.random() * 6.3, up: .3 + Math.random() * .7, air: b.frictionAir, fly: null, rest: 0 }; notes.push(b); Composite.add(engine.world, b);
   }
   // Picks up the notes in front of him, a few at a time, and sends each along its path
-  const TALL = 85; // the man, in px
+  const TALL = 85, POWER = 1.3; // the man, in px. POWER: speed, reach and how many notes he picks up at once
   function blow() {
-    const R = Math.max(130, Math.min(210, W * .16));
+    const R = Math.max(130, Math.min(210, W * .16)) * POWER;
     for (const b of notes) {
       const k = b.note, ahead = (b.position.x - air.x) * air.face; if (k.fly || time < k.rest || H - b.position.y > 190 || ahead < -60 || ahead > R * 1.3) continue;
-      if (b.isSleeping) Sleeping.set(b, false); if (ahead < 5 || ahead > R || Math.random() > .04 + .12 * (1 - ahead / R)) continue;
+      if (b.isSleeping) Sleeping.set(b, false); if (ahead < 5 || ahead > R || Math.random() > (.04 + .12 * (1 - ahead / R)) * POWER) continue;
       const up = air.tilt >= .5, big = up ? (1.15 + .55 * Math.random()) * (1 + .5 * (air.tilt - .5)) : .94 + .12 * Math.random();
-      k.fly = up ? FLY.straight : FLY.ground; k.big = big; k.wide = up ? big * 1.15 : .9 + .35 * Math.random(); k.face = air.face; k.u = 0; k.x = b.position.x; k.y = b.position.y; k.turn = b.angle; k.pace = 3.9 + Math.random() * .9;
+      k.fly = up ? FLY.straight : FLY.ground; k.big = big; k.wide = up ? big * 1.15 : .9 + .35 * Math.random(); k.face = air.face; k.u = 0; k.x = b.position.x; k.y = b.position.y; k.turn = b.angle; k.pace = ((up ? 3.9 : 5.2) + Math.random() * .9) * POWER;
       b.collisionFilter.mask = 0; b.frictionAir = 0;
       for (const o of notes) if (o.isSleeping && Math.abs(o.position.x - b.position.x) < 130) Sleeping.set(o, false); // whatever lay on it falls
     }
@@ -130,7 +130,7 @@ function rain() {
     const m = main.getBoundingClientRect(), x0 = m.left, y0 = m.top, seam = y0 + top, lower = seam < vh && m.bottom > 0;
     gs.setTransform(D, 0, 0, D, 0, 0); gs.clearRect(0, 0, vw, vh); gs.save(); gs.beginPath(); gs.rect(0, 0, vw, Math.max(0, Math.min(vh, Math.ceil(seam) + 1))); gs.clip();
     if (lower) { gh.setTransform(D, 0, 0, D, 0, 0); gh.clearRect(0, 0, W, H - top); }
-    for (const b of notes) {
+    for (const b of [...notes.filter(b => !b.note.fly), ...notes.filter(b => b.note.fly)]) { // flying notes in front of the heap
       const { img } = b.note, { x, y } = b.position; b.note.f += ((words.some(w => x > w[0] && x < w[1] && y > w[2] && y < w[3]) ? .14 : 1) - b.note.f) * .14;
       const put = (g, dx, dy) => { g.save(); g.globalAlpha = b.note.f; g.translate(x + dx, y + dy); g.rotate(b.angle); g.drawImage(img.c, -img.S / 2, -img.S / 2, img.S, img.S); g.restore(); };
       if (y < top + 60 && y + y0 > -60 && y + y0 < vh + 60) put(gs, x0, y0);
@@ -157,7 +157,7 @@ function rain() {
   const move = e => {
     const m = main.getBoundingClientRect(), y = m.bottom - e.clientY; if (y < 0 || y > BAND || e.target.closest('.txt')) return off(); // the links keep a normal pointer
     air.x = e.clientX - m.left; air.on = true; man.classList.add('on'); pile.style.cursor = 'none'; man.style.transform = `translateX(${air.x}px)`;
-    air.tilt = Math.max(0, Math.min(1, (y - 65) / 245)); gun.style.transform = `rotate(${6 - 54 * air.tilt}deg)`; // mouse low: to the ground. Higher: straight, then up
+    air.tilt = Math.max(0, Math.min(1, y / 105)); gun.style.transform = `rotate(${6 - 54 * air.tilt}deg)`; // mouse at the footer: down. At his waist: straight. At his head or higher: up
     if (px === null) { px = e.clientX; return; }
     const d = e.clientX - px; if (Math.abs(d) < 3) return; // a shaky hand doesn't spin him round
     px = e.clientX; air.face = Math.sign(d); turn.style.transform = `scaleX(${air.face})`;
