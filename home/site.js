@@ -104,11 +104,12 @@ function rain() {
     }
   }
   function fly(b) {
-    const k = b.note, half = size() / 2; k.u += k.pace * (1.15 - .45 * k.u) / (k.fly.len * TALL * (k.big + k.wide) / 2);
-    if (k.u >= 1) { const on = k.fly === FLY.ground ? k.pace * .8 : 1.2; k.fly = null; k.rest = time + 350; b.collisionFilter.mask = -1; b.frictionAir = k.air; Body.setVelocity(b, { x: k.face * on, y: .6 }); Body.setAngularVelocity(b, 0); return; } // down: part of the heap again
+    const k = b.note, half = size() / 2, speed = k.pace * 2.4 * Math.max(.1, Math.exp(-4.2 * k.u)); // ease out, from Jaikar's timing marks: a burst, then it loses momentum
+    k.u += speed / (k.fly.len * TALL * (k.big + k.wide) / 2);
+    if (k.u >= 1) { const on = k.fly === FLY.ground ? speed : 1.2; k.fly = null; k.rest = time + 350; b.collisionFilter.mask = -1; b.frictionAir = k.air; Body.setVelocity(b, { x: k.face * on, y: .6 }); Body.setAngularVelocity(b, 0); return; } // down: part of the heap again
     const [x, y, , h] = k.fly.at(k.u), lift = Math.min(1, k.u / .16), e = lift * lift * (3 - 2 * lift), path = H - half - y * (TALL * k.big - (k.fly === FLY.ground ? half * .6 : 0));
     const tx = k.x + k.face * x * TALL * k.wide, ty = k.y + (path - k.y) * e + Math.sin(time / 120 + k.p) * 1.5;
-    Body.setVelocity(b, { x: tx - b.position.x, y: ty - b.position.y }); Body.setAngularVelocity(b, (k.turn - k.face * h * e + Math.sin(time / 170 + k.p) * .25 - b.angle) * .2); // tumbles with the loop
+    Body.setVelocity(b, { x: tx - b.position.x, y: ty - b.position.y }); Body.setAngularVelocity(b, (k.turn - k.face * h * e + Math.sin(time / 170 + k.p) * .25 - b.angle) * .4); // tumbles with the loop, so the spin slows down too
   }
   function step() {
     time += 16.6;
