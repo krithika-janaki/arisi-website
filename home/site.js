@@ -121,7 +121,7 @@ function rain() {
     const b = Bodies.rectangle(s + Math.random() * (W - 2 * s), y, s * .98, s * .98, { angle: Math.random() * 1.4 - .7, friction: .6, frictionStatic: .8, frictionAir: .034 + Math.random() * .016, restitution: 0, density: .0008, chamfer: { radius: 1.5 }, sleepThreshold: 45 });
     b.note = { img: paint(s, c, t), f: 1, p: Math.random() * 6.3, up: .3 + Math.random() * .7, drag: b.frictionAir, air: 0, calm: 0, light: rnd(.7, 1.35), skew: rnd(-.5, .5) }; notes.push(b); Composite.add(engine.world, b);
   }
-  const wind = makeWind(21); // the one number for his strength
+  const wind = makeWind(24.15); // the one number for his strength
   const up = b => H - b.position.y;
   // Resting notes let go when the wind on them beats their grip; the deeper a note is buried, the tighter it is held, so the heap peels off in layers
   function lift() {
