@@ -53,11 +53,12 @@ const MAN = `<svg class="turn" viewBox="0 0 132 100" fill="#0b0b0b" stroke="#f9f
 // Lengths in px, speeds in px a step (60 a second), heights measured up from the ground.
 const rnd = (a, b) => a + Math.random() * (b - a);
 const DOME = [138, 128], EDGE = 18; // the invisible dome around the man, from Jaikar's drawing: half its width, and its height, one and a half times his own. Nothing may rest inside; EDGE keeps the whole note out, not just its middle
+const REACH = 130, fade = d => 1 / (1 + (d / REACH) ** 2); // inverse square: full at the nozzle, half at REACH, and from there twice as far is a quarter of the push
 function makeWind(STRENGTH) {
   const w = { power: 0, x: 0, face: 1, aim: 12, t: 0, swirls: [], next: 0, n: [0, 0], d: [1, 0] };
   const jet = (x, y, ny, dy) => { // one cone; ny, dy: height of the mouth and its slope
     const px = (x - w.n[0]) * w.face, py = y - ny, along = px * w.d[0] + py * dy; if (along < 0) return 0;
-    const off = (py * w.d[0] - px * dy) / (15 + along * .3); return Math.exp(-off * off) / (1 + along / 165);
+    const off = (py * w.d[0] - px * dy) / (15 + along * .3); return Math.exp(-off * off) * fade(along);
   };
   w.step = (on, x, face, aim) => { // aim, in degrees: 12 down at the lowest, 0 level, -12 up at the highest. Always on the side he faces
     w.t++; w.power += ((on ? 1 : 0) - w.power) * (on ? .035 : .06); // the motor takes a moment
@@ -70,9 +71,10 @@ function makeWind(STRENGTH) {
       const dip = -Math.asin(w.d[1]) * 180 / Math.PI; // how far the wind points below level
       // off the top of the wind, or from under it when he aims level or higher
       const side = dip < 12 ? (Math.random() < .5 ? -1 : 1) : Math.sign(w.d[0]), cx = w.d[0], cy = w.d[1];
-      w.swirls.push({ x: w.n[0] + w.face * (far * cx - side * cy * R * .6), y: Math.max(R * .85, w.n[1] + far * cy + side * cx * R * .6), R, s: turn * side * w.face, vx: w.face * pace * cx, vy: pace * Math.max(0, cy) + rnd(0, dip > 12 ? .45 : .3), keep: rnd(.983, .991) });
+      w.swirls.push({ x: w.n[0] + w.face * (far * cx - side * cy * R * .6), y: Math.max(R * .85, w.n[1] + far * cy + side * cx * R * .6), R, s: turn * side * w.face, vx: w.face * pace * cx, vy: pace * Math.max(0, cy) + rnd(0, dip > 12 ? .45 : .3), keep: rnd(.983, .991), run: far, s0: 0 });
+      const v = w.swirls[w.swirls.length - 1]; v.s0 = v.s; v.s *= fade(far);
     }
-    for (let i = w.swirls.length; i--;) { const v = w.swirls[i]; v.x += v.vx; v.y = Math.max(v.R * .7, v.y + v.vy); v.vx *= .991; v.vy *= .985; v.s *= v.keep; v.R *= 1.0015; if (Math.abs(v.s) < .5) w.swirls.splice(i, 1); }
+    for (let i = w.swirls.length; i--;) { const v = w.swirls[i]; v.x += v.vx; v.y = Math.max(v.R * .7, v.y + v.vy); v.run += Math.abs(v.vx); v.vx *= .985; v.vy *= .985; v.s0 *= v.keep; v.s = v.s0 * fade(v.run); v.R *= 1.0015; if (Math.abs(v.s) < .5) w.swirls.splice(i, 1); }
   };
   w.dome = (x, y) => { // null outside. Inside: which side is out, and how deep the note is, 0 at the edge to 1 next to him
     const dx = x - w.x, far = Math.hypot(dx / (DOME[0] + EDGE), y / (DOME[1] + EDGE)); return far > 1 ? null : [Math.abs(dx) > 12 ? Math.sign(dx) : Math.random() < .5 ? -1 : 1, 1 - far];
