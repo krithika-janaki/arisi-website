@@ -52,6 +52,7 @@ const MAN = `<svg class="turn" viewBox="0 0 132 100" fill="#0b0b0b" stroke="#f9f
 // Its edges roll up into swirls that travel on and fade. Notes are never told where to go: they only feel this.
 // Lengths in px, speeds in px a step (60 a second), heights measured up from the ground.
 const rnd = (a, b) => a + Math.random() * (b - a);
+const DOME = 105; // nothing may rest within this distance of the man: an invisible dome that throws notes off
 function makeWind(STRENGTH) {
   const w = { power: 0, x: 0, face: 1, aim: 30, t: 0, swirls: [], next: 0, n: [0, 0], d: [1, 0] };
   const jet = (x, y, ny, dy) => { // one cone; ny, dy: height of the mouth and its slope
@@ -73,9 +74,14 @@ function makeWind(STRENGTH) {
     }
     for (let i = w.swirls.length; i--;) { const v = w.swirls[i]; v.x += v.vx; v.y = Math.max(v.R * .7, v.y + v.vy); v.vx *= .991; v.vy *= .985; v.s *= v.keep; v.R *= 1.0015; if (Math.abs(v.s) < .5) w.swirls.splice(i, 1); }
   };
+  w.dome = (x, y) => { // inside it: which way is out, up and away. Strongest next to him
+    const dx = x - w.x, dy = y - 24, far = Math.hypot(dx, dy); if (far > DOME) return null;
+    const sx = Math.abs(dx) > 4 ? dx / far : -w.face * .7, sy = Math.max(.35, dy / far + .45), n = Math.hypot(sx, sy), k = .45 + .55 * (1 - far / DOME); return [sx / n * k, sy / n * k];
+  };
   w.at = (x, y) => { // the wind at a point: [sideways, up]
     let vx = 0, vy = 0;
     if (w.gust > .05) { const a = jet(x, y, w.n[1], w.d[1]) * w.gust, b = jet(x, y, -w.n[1], -w.d[1]) * w.gust; vx += (a + b) * w.d[0] * w.face; vy += (a - b) * w.d[1]; } // b: the same wind, turned back up by the ground
+    const out = w.dome(x, y); if (out) { vx += out[0] * w.power * 13; vy += out[1] * w.power * 13; }
     for (const v of w.swirls) { const dx = x - v.x, dy = y - v.y, q = (dx * dx + dy * dy) / (v.R * v.R); if (q > 7) continue; const k = v.s / v.R * Math.exp(.5 - q / 2); vx -= dy * k; vy += dx * k; }
     const busy = Math.min(3, Math.hypot(vx, vy) * .22); // fine turbulence, only where the air is moving
     if (busy > .02) { const t = w.t / 40; vx += busy * Math.cos(y / 31 + t) * Math.sin(x / 47 - t * .7); vy -= busy * Math.sin(y / 31 + t) * Math.cos(x / 47 - t * .7) * .7; }
@@ -124,15 +130,18 @@ function rain() {
     if (wind.power < .05 && !wind.swirls.length) return;
     for (const b of notes) {
       const k = b.note; if (k.air || up(b) > 480) continue;
-      const a = wind.at(b.position.x, up(b)), f = Math.hypot(a[0], a[1]); if (f < 2.2) continue;
+      const a = wind.at(b.position.x, up(b)), f = Math.hypot(a[0], a[1]); if (f < 1.2) continue;
+      const close = wind.power > .1 && wind.dome(b.position.x, up(b));
       let over = 0; for (const o of notes) if (o !== b && !o.note.air && Math.abs(o.position.x - b.position.x) < 30 && o.position.y < b.position.y - 14 && o.position.y > b.position.y - 90) over++;
-      if (f * k.light < 2.6 + over * 2.3 || Math.random() > .22) continue;
+      if (!close && (f * k.light < 2.6 + over * 2.3 || Math.random() > .22)) continue;
       k.air = 1; k.calm = 0; b.collisionFilter.mask = FLOOR; b.frictionAir = 0; b.friction = .08; b.frictionStatic = .1; Sleeping.set(b, false);
       for (const o of notes) if (o.isSleeping && Math.abs(o.position.x - b.position.x) < 110) Sleeping.set(o, false); // whatever lay on it falls
     }
   }
   function carry(b) {
     const k = b.note, a = wind.at(b.position.x, up(b)), p = paper(k, a, [b.velocity.x, -b.velocity.y], -b.angle, -b.angularVelocity);
+    const out = wind.power > .1 && wind.dome(b.position.x, up(b));
+    if (out) { const n = Math.hypot(...out), ux = out[0] / n, uy = out[1] / n, short = 7 * wind.power - (p.vx * ux + p.vy * uy); if (short > 0) { p.vx += ux * short * .35; p.vy += uy * short * .35; } } // it bounces off the dome
     Sleeping.set(b, false); b.force.y -= b.mass * .00045; Body.setVelocity(b, { x: p.vx, y: -p.vy }); Body.setAngularVelocity(b, -p.spin);
     k.calm = Math.hypot(a[0], a[1]) < 1.3 ? k.calm + 1 : 0;
     if (k.calm > 14 && up(b) < 190) { k.air = 0; b.collisionFilter.mask = -1; b.frictionAir = k.drag; b.friction = .6; b.frictionStatic = .8; } // the wind has let go: part of the heap again
