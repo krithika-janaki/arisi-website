@@ -140,7 +140,7 @@ function rain() {
   }
   function carry(b) {
     const k = b.note, a = wind.at(b.position.x, up(b)), hit = wind.power > .1 && wind.dome(b.position.x, up(b)); let vx = b.velocity.x, vy = -b.velocity.y;
-    if (hit && k.gust < 5) { // touched the dome: one soft blast of its own, out and away, that carries it well clear
+    if (hit && k.gust < 5 && k.puff < 3) { // touched the dome: one soft blast of its own, out and away, that carries it well clear
       k.side = hit[0]; k.gust = rnd(6, 9.5); k.rise = rnd(.3, .62); vx = k.side * (4 + 4 * hit[1]); vy = Math.max(vy, 0) * .3 + (4 + 4 * hit[1]) * k.rise;
     }
     if (k.gust > .6) { a[0] += k.side * k.gust; a[1] += k.gust * k.rise * .55; k.gust *= .972; }
