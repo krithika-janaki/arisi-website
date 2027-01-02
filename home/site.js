@@ -76,10 +76,10 @@ function makeWind(STRENGTH) {
     }
     for (let i = w.swirls.length; i--;) { const v = w.swirls[i]; v.x += v.vx; v.y = Math.max(v.R * .7, v.y + v.vy); v.run += Math.abs(v.vx); v.vx *= .985; v.vy *= .985; v.s0 *= v.keep; v.s = v.s0 * fade(v.run); v.R *= 1.0015; if (Math.abs(v.s) < .5) w.swirls.splice(i, 1); }
   };
-  w.dome = (x, y) => { // null outside. Inside: which side is out, and how deep the note is, 0 at the edge to 1 next to him
-    const dx = x - w.x, far = Math.hypot(dx / (DOME[0] + EDGE), y / (DOME[1] + EDGE)); return far > 1 ? null : [Math.abs(dx) > 12 ? Math.sign(dx) : Math.random() < .5 ? -1 : 1, 1 - far];
+  w.dome = (x, y, size = 1) => { // null outside. Inside: which side is out, and how deep the note is, 0 at the edge to 1 next to him
+    const dx = x - w.x, far = Math.hypot(dx / (DOME[0] + EDGE), y / (DOME[1] + EDGE)); return far > size ? null : [Math.abs(dx) > 12 ? Math.sign(dx) : Math.random() < .5 ? -1 : 1, Math.max(0, 1 - far)];
   };
-  w.burst = x => { const d = (x - w.x) * w.face; return d < 0 ? 0 : STRENGTH * 0.62 / (1 + (Math.max(0, d - 110) / 120) ** 2); }; // the blast digs into the pile and throws it up: highest right by the nozzle, less and less further out
+  w.burst = x => { const d = (x - w.x) * w.face; return d < 0 ? 0 : STRENGTH * 0.42 / (1 + (Math.max(0, d - 110) / 120) ** 2); }; // the blast digs into the pile and throws it up: highest right by the nozzle, less and less further out
   w.at = (x, y) => { // the wind at a point: [sideways, up]
     let vx = 0, vy = 0;
     if (w.gust > .05) { const a = jet(x, y, w.n[1], w.d[1]) * w.gust, b = jet(x, y, -w.n[1], -w.d[1]) * w.gust; vx += (a + b) * w.d[0] * w.face; vy += (a - b) * w.d[1]; } // b: the same wind, turned back up by the ground
@@ -122,7 +122,7 @@ function rain() {
   function drop(y = -50) {
     const s = size() * (.93 + Math.random() * .14), t = NOTES[pool[n % pool.length]], c = COLORS[n++ % 4];
     const b = Bodies.rectangle(s + Math.random() * (W - 2 * s), y, s * .98, s * .98, { angle: Math.random() * 1.4 - .7, friction: .6, frictionStatic: .8, frictionAir: .034 + Math.random() * .016, restitution: 0, density: .0008, chamfer: { radius: 1.5 }, sleepThreshold: 45 });
-    b.note = { img: paint(s, c, t), f: 1, p: Math.random() * 6.3, up: .3 + Math.random() * .7, drag: b.frictionAir, air: 0, calm: 0, gust: 0, puff: 0, side: 1, rise: 0, light: rnd(.7, 1.35), skew: rnd(-.5, .5) }; notes.push(b); Composite.add(engine.world, b);
+    b.note = { img: paint(s, c, t), f: 1, p: Math.random() * 6.3, up: .3 + Math.random() * .7, drag: b.frictionAir, air: 0, calm: 0, gust: 0, out: 0, puff: 0, away: 0, side: 1, light: rnd(.7, 1.35), skew: rnd(-.5, .5) }; notes.push(b); Composite.add(engine.world, b);
   }
   const wind = makeWind(24.15); // the one number for his strength
   const up = b => H - b.position.y;
@@ -134,17 +134,17 @@ function rain() {
       const close = wind.power > .1 && wind.dome(b.position.x, up(b)), a = wind.at(b.position.x, up(b)), f = Math.hypot(a[0], a[1]); if (!close && f < 2.2) continue;
       let over = 0; for (const o of notes) if (o !== b && !o.note.air && Math.abs(o.position.x - b.position.x) < 30 && o.position.y < b.position.y - 14 && o.position.y > b.position.y - 90) over++;
       if (!close && (f * k.light < 2.6 + over * 2.3 || Math.random() > .22)) continue;
-      k.air = 1; k.calm = 0; k.gust = 0; k.puff = wind.burst(b.position.x) * rnd(.55, 1.25); if (k.puff > 1) Body.setVelocity(b, { x: b.velocity.x, y: -k.puff * 0.45 }); b.collisionFilter.mask = FLOOR; b.frictionAir = 0; b.friction = .08; b.frictionStatic = .1; Sleeping.set(b, false);
+      k.air = 1; k.calm = 0; k.out = 0; k.puff = wind.burst(b.position.x) * rnd(.55, 1.25); k.away = wind.face * rnd(0.8, 1.4); if (k.puff > 1) Body.setVelocity(b, { x: k.away * k.puff * 0.45, y: -k.puff * 0.45 }); b.collisionFilter.mask = FLOOR; b.frictionAir = 0; b.friction = .08; b.frictionStatic = .1; Sleeping.set(b, false);
       for (const o of notes) if (o.isSleeping && Math.abs(o.position.x - b.position.x) < 110) Sleeping.set(o, false); // whatever lay on it falls
     }
   }
   function carry(b) {
     const k = b.note, a = wind.at(b.position.x, up(b)), hit = wind.power > .1 && wind.dome(b.position.x, up(b)); let vx = b.velocity.x, vy = -b.velocity.y;
-    if (hit && k.gust < 5) { // touched the dome: one soft blast of its own, out and away, that carries it well clear
-      k.side = hit[0]; k.gust = rnd(6, 9.5); k.rise = rnd(.3, .62); vx = k.side * (4 + 4 * hit[1]); vy = Math.max(vy, 0) * .3 + (4 + 4 * hit[1]) * k.rise;
+    if (hit && !k.out && k.puff < 3) { // touched the dome: one soft push, out to its edge and a little past, that holds until the note is clear
+      k.out = 1; k.side = hit[0]; k.gust = rnd(4.5, 7); vx = vx * .3 + k.side * 2.5; vy = Math.max(vy * .4, -1);
     }
-    if (k.gust > .6) { a[0] += k.side * k.gust; a[1] += k.gust * k.rise * .55; k.gust *= .972; }
-    if (k.puff > .6) { a[1] += k.puff; k.puff *= .96; }
+    if (k.out) { a[0] += k.side * k.gust; if (hit) a[1] += 2.6 + 4 * hit[1]; else if (!wind.dome(b.position.x, up(b), 1.5) && (k.gust *= 0.93) < .6) k.out = 0; }
+    if (k.puff > .6) { a[0] += k.away * k.puff; a[1] += k.puff; k.puff *= .96; }
     const p = paper(k, a, [vx, vy], -b.angle, -b.angularVelocity);
     Sleeping.set(b, false); b.force.y -= b.mass * .00045; Body.setVelocity(b, { x: p.vx, y: -p.vy }); Body.setAngularVelocity(b, -p.spin);
     k.calm = Math.hypot(a[0], a[1]) < 1.3 ? k.calm + 1 : 0;
